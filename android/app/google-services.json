@@ -1,0 +1,76 @@
+{
+  "project_info": {
+    "project_number": "936611491573",
+    "project_id": "focusnflow-ccb7a",
+    "storage_bucket": "focusnflow-ccb7a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:936611491573:android:42789c1879543409fd1fbc",
+        "android_client_info": {
+          "package_name": "com.company.focusnflow"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "936611491573-b13lrub0pvtdoa11c76j7hf117jt683m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.company.focusnflow",
+            "certificate_hash": "fe8004eca06946805b894ca2f057f3807d982be9"
+          }
+        },
+        {
+          "client_id": "936611491573-nlhb2pni0994b0nvued84pvknb11m303.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkAPsJqlSuJIWj_w3Wvsudu5249nlqci4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "936611491573-nlhb2pni0994b0nvued84pvknb11m303.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:936611491573:android:c09ba6b7bf65e6b1fd1fbc",
+        "android_client_info": {
+          "package_name": "com.example.focusnflow"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "936611491573-nlhb2pni0994b0nvued84pvknb11m303.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkAPsJqlSuJIWj_w3Wvsudu5249nlqci4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "936611491573-nlhb2pni0994b0nvued84pvknb11m303.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
