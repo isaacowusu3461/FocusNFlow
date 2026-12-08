@@ -21,12 +21,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
   bool _hidePassword = true;
 
   String? _errorMessage;
 
+  bool get _isBusy => _isLoading || _isGoogleLoading;
+
   Future<void> _login() async {
-    if (_isLoading || !_formKey.currentState!.validate()) {
+    if (_isBusy || !_formKey.currentState!.validate()) {
       return;
     }
 
@@ -54,6 +57,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
+        });
+      }
+    }
+  }
+
+  // Google Sign-In does not require the email form to be filled.
+  Future<void> _signInWithGoogle() async {
+    if (_isBusy) return;
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _isGoogleLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final signedIn = await ref.read(authServiceProvider).signInWithGoogle();
+
+      if (!signedIn && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Google Sign-In was canceled.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = AuthService.errorMessage(error);
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isGoogleLoading = false;
         });
       }
     }
@@ -99,7 +136,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       'Organize your studies. Stay focused.',
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 32),
                     const Text(
                       'Welcome Back',
                       style: TextStyle(
@@ -115,7 +152,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       validator: Validators.email,
-                      enabled: !_isLoading,
+                      enabled: !_isBusy,
                       decoration: const InputDecoration(
                         labelText: 'Email',
                         prefixIcon: Icon(Icons.email_outlined),
@@ -126,7 +163,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       controller: _passwordController,
                       obscureText: _hidePassword,
                       validator: Validators.loginPassword,
-                      enabled: !_isLoading,
+                      enabled: !_isBusy,
                       autofillHints: const [AutofillHints.password],
                       decoration: InputDecoration(
                         labelText: 'Password',
@@ -135,11 +172,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           tooltip: _hidePassword
                               ? 'Show password'
                               : 'Hide password',
-                          onPressed: () {
-                            setState(() {
-                              _hidePassword = !_hidePassword;
-                            });
-                          },
+                          onPressed: _isBusy
+                              ? null
+                              : () {
+                                  setState(() {
+                                    _hidePassword = !_hidePassword;
+                                  });
+                                },
                           icon: Icon(
                             _hidePassword
                                 ? Icons.visibility_outlined
@@ -151,7 +190,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: _isLoading
+                        onPressed: _isBusy
                             ? null
                             : () {
                                 Navigator.of(context).push(
@@ -174,7 +213,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: 16),
                     ],
                     FilledButton(
-                      onPressed: _isLoading ? null : _login,
+                      onPressed: _isBusy ? null : _login,
                       child: _isLoading
                           ? const SizedBox(
                               height: 22,
@@ -183,6 +222,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             )
                           : const Text('Sign In'),
                     ),
+                    const SizedBox(height: 24),
+
+                    // Separate email login from Google Sign-In.
+                    const Row(
+                      children: [
+                        Expanded(child: Divider()),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
+                          child: Text('OR'),
+                        ),
+                        Expanded(child: Divider()),
+                      ],
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    OutlinedButton.icon(
+                      key: const Key('google_sign_in_button'),
+                      onPressed: _isBusy ? null : _signInWithGoogle,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: _isGoogleLoading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.account_circle_outlined),
+                      label: Text(
+                        _isGoogleLoading
+                            ? 'Signing in...'
+                            : 'Continue with Google',
+                      ),
+                    ),
+
                     const SizedBox(height: 16),
                     Wrap(
                       alignment: WrapAlignment.center,
@@ -190,7 +268,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       children: [
                         const Text("Don't have an account?"),
                         TextButton(
-                          onPressed: _isLoading
+                          onPressed: _isBusy
                               ? null
                               : () {
                                   Navigator.of(context).push(

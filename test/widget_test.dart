@@ -1,14 +1,39 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
+import 'package:focusnflow/providers/auth_provider.dart';
 import 'package:focusnflow/screens/auth/login_screen.dart';
+import 'package:focusnflow/services/auth_service.dart';
+
+class MockAuthService extends Mock implements AuthService {}
 
 void main() {
+  late MockAuthService mockAuthService;
+
+  setUp(() {
+    mockAuthService = MockAuthService();
+  });
+
   Future<void> openLoginScreen(WidgetTester tester) async {
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: LoginScreen())),
+      ProviderScope(
+        overrides: [authServiceProvider.overrideWithValue(mockAuthService)],
+        child: const MaterialApp(home: LoginScreen()),
+      ),
     );
+  }
+
+  Future<void> tapGoogleButton(WidgetTester tester) async {
+    final button = find.byKey(const Key('google_sign_in_button'));
+
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pump();
   }
 
   testWidgets('Login screen displays required fields', (tester) async {
@@ -61,7 +86,10 @@ void main() {
       isTrue,
     );
 
-    await tester.tap(find.byTooltip('Show password'));
+    final button = find.byTooltip('Show password');
+
+    await tester.ensureVisible(button);
+    await tester.tap(button);
     await tester.pump();
 
     expect(
@@ -95,5 +123,91 @@ void main() {
 
     expect(find.text('Forgot Your Password?'), findsOneWidget);
     expect(find.text('Send Reset Link'), findsOneWidget);
+  });
+
+  testWidgets('Google Sign-In button is displayed', (tester) async {
+    await openLoginScreen(tester);
+
+    expect(find.byKey(const Key('google_sign_in_button')), findsOneWidget);
+
+    expect(find.text('Continue with Google'), findsOneWidget);
+  });
+
+  testWidgets('Google Sign-In does not require email form validation', (
+    tester,
+  ) async {
+    when(() => mockAuthService.signInWithGoogle())
+        .thenAnswer((_) async => true);
+
+    await openLoginScreen(tester);
+    await tapGoogleButton(tester);
+    await tester.pumpAndSettle();
+
+    verify(() => mockAuthService.signInWithGoogle()).called(1);
+
+    expect(find.text('Please enter your email'), findsNothing);
+
+    expect(find.text('Please enter your password'), findsNothing);
+  });
+
+  testWidgets('Google Sign-In cancellation restores the button', (
+    tester,
+  ) async {
+    when(() => mockAuthService.signInWithGoogle())
+        .thenAnswer((_) async => false);
+
+    await openLoginScreen(tester);
+    await tapGoogleButton(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Google Sign-In was canceled.'), findsOneWidget);
+
+    final button = tester.widget<OutlinedButton>(
+      find.byKey(const Key('google_sign_in_button')),
+    );
+
+    expect(button.onPressed, isNotNull);
+  });
+
+  testWidgets('Google Sign-In prevents duplicate requests and handles errors', (
+    tester,
+  ) async {
+    final completer = Completer<bool>();
+
+    when(() => mockAuthService.signInWithGoogle())
+        .thenAnswer((_) => completer.future);
+
+    await openLoginScreen(tester);
+    await tapGoogleButton(tester);
+
+    final googleButton = tester.widget<OutlinedButton>(
+      find.byKey(const Key('google_sign_in_button')),
+    );
+
+    final emailButton = tester.widget<FilledButton>(find.byType(FilledButton));
+
+    expect(googleButton.onPressed, isNull);
+    expect(emailButton.onPressed, isNull);
+
+    expect(find.text('Signing in...'), findsOneWidget);
+
+    completer.completeError(
+      FirebaseAuthException(code: 'network-request-failed'),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Network unavailable. Check your connection.'),
+      findsOneWidget,
+    );
+
+    final restoredButton = tester.widget<OutlinedButton>(
+      find.byKey(const Key('google_sign_in_button')),
+    );
+
+    expect(restoredButton.onPressed, isNotNull);
+
+    verify(() => mockAuthService.signInWithGoogle()).called(1);
   });
 }
