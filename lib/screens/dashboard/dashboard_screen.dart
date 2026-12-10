@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +6,7 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/feature_placeholder.dart';
+import '../groups/groups_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rooms/rooms_screen.dart';
 import 'home_screen.dart';
@@ -13,10 +15,12 @@ class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+  ConsumerState<DashboardScreen> createState() =>
+      _DashboardScreenState();
 }
 
-class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+class _DashboardScreenState
+    extends ConsumerState<DashboardScreen> {
   int _selectedIndex = 0;
 
   bool _isRecovering = false;
@@ -59,7 +63,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AuthService.errorMessage(error))),
+          SnackBar(
+            content: Text(AuthService.errorMessage(error)),
+          ),
         );
       }
     } finally {
@@ -79,7 +85,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       builder: (context) {
         return AlertDialog(
           title: const Text('Sign Out'),
-          content: const Text('Are you sure you want to sign out?'),
+          content: const Text(
+            'Are you sure you want to sign out?',
+          ),
           actions: [
             TextButton(
               onPressed: () {
@@ -109,7 +117,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AuthService.errorMessage(error))),
+          SnackBar(
+            content: Text(AuthService.errorMessage(error)),
+          ),
         );
       }
     } finally {
@@ -133,7 +143,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ListTile(
                 leading: const Icon(Icons.timer_outlined),
                 title: const Text('Focus Timer'),
-                subtitle: const Text('Manage focused study time'),
+                subtitle: const Text(
+                  'Manage focused study time',
+                ),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _navigate(4);
@@ -142,7 +154,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ListTile(
                 leading: const Icon(Icons.auto_awesome),
                 title: const Text('AI Study Planner'),
-                subtitle: const Text('Build a personalized study schedule'),
+                subtitle: const Text(
+                  'Build a personalized study schedule',
+                ),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _navigate(5);
@@ -151,7 +165,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ListTile(
                 leading: const Icon(Icons.person_outline),
                 title: const Text('My Profile'),
-                subtitle: const Text('Manage courses and preferences'),
+                subtitle: const Text(
+                  'Manage courses and preferences',
+                ),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _navigate(6);
@@ -176,11 +192,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.notifications_none, size: 48),
+                Icon(
+                  Icons.notifications_none,
+                  size: 48,
+                ),
                 SizedBox(height: 16),
                 Text(
                   'Notifications',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 SizedBox(height: 8),
                 Text(
@@ -199,58 +221,62 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildApplication(AppUser user) {
     final pages = [
-      HomeScreen(user: user, onNavigate: _navigate),
+      HomeScreen(
+        user: user,
+        onNavigate: _navigate,
+      ),
 
-      // Display live Firestore study room information.
       const RoomsScreen(),
 
-      const FeaturePlaceholder(
-        title: 'Study Groups',
-        description:
-            'Create and join course-based study '
-            'groups and collaborate with classmates.',
-        icon: Icons.groups_outlined,
-      ),
+      // Course-based study group discovery.
+      const GroupsScreen(),
+
       const FeaturePlaceholder(
         title: 'Study Calendar',
-        description:
-            'Schedule study sessions and '
+        description: 'Schedule study sessions and '
             'manage your academic commitments.',
         icon: Icons.calendar_month_outlined,
       ),
       const FeaturePlaceholder(
         title: 'Focus Timer',
-        description:
-            'Start individual or shared '
+        description: 'Start individual or shared '
             'focus sessions with your study group.',
         icon: Icons.timer_outlined,
       ),
       const FeaturePlaceholder(
         title: 'AI Study Planner',
-        description:
-            'Generate personalized study schedules '
+        description: 'Generate personalized study schedules '
             'based on deadlines and availability.',
         icon: Icons.auto_awesome,
       ),
-      ProfileScreen(key: ValueKey(user.uid), user: user),
+      ProfileScreen(
+        key: ValueKey(user.uid),
+        user: user,
+      ),
     ];
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
           _titles[_selectedIndex],
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           IconButton(
             tooltip: 'Notifications',
             onPressed: _showNotifications,
-            icon: const Icon(Icons.notifications_outlined),
+            icon: const Icon(
+              Icons.notifications_outlined,
+            ),
           ),
           IconButton(
             tooltip: 'My Profile',
             onPressed: () => _navigate(6),
-            icon: const Icon(Icons.account_circle_outlined),
+            icon: const Icon(
+              Icons.account_circle_outlined,
+            ),
           ),
           IconButton(
             tooltip: 'Logout',
@@ -260,11 +286,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ],
       ),
 
-      // Keep each screen's state when switching destinations.
-      body: IndexedStack(index: _selectedIndex, children: pages),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: pages,
+      ),
 
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex >= 4 ? 4 : _selectedIndex,
+        selectedIndex:
+            _selectedIndex >= 4 ? 4 : _selectedIndex,
         onDestinationSelected: (index) {
           if (index == 4) {
             _showMoreMenu();
@@ -293,7 +322,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             selectedIcon: Icon(Icons.calendar_month),
             label: 'Calendar',
           ),
-          NavigationDestination(icon: Icon(Icons.menu), label: 'More'),
+          NavigationDestination(
+            icon: Icon(Icons.menu),
+            label: 'More',
+          ),
         ],
       ),
     );
@@ -304,8 +336,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final profile = ref.watch(userProfileProvider);
 
     return profile.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      ),
       error: (error, stackTrace) => Scaffold(
         appBar: AppBar(
           title: const Text('FocusNFlow'),
@@ -323,7 +358,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline, size: 48),
+                const Icon(
+                  Icons.error_outline,
+                  size: 48,
+                ),
                 const SizedBox(height: 16),
                 Text(
                   AuthService.errorMessage(error),
@@ -367,7 +405,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
-                      onPressed: _isRecovering ? null : _recoverProfile,
+                      onPressed: _isRecovering
+                          ? null
+                          : _recoverProfile,
                       child: Text(
                         _isRecovering
                             ? 'Setting up...'

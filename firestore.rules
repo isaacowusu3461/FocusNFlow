@@ -12,6 +12,17 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function currentProfile() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    function hasCourse(courseCode) {
+      return isSignedIn()
+        && courseCode in currentProfile().courses;
+    }
+
     function validProfile(data) {
       return data.keys().hasAll([
         'uid',
@@ -47,7 +58,6 @@ service cloud.firestore {
 
     match /users/{userId} {
 
-      // Students can only access their own private profiles.
       allow get: if isOwner(userId);
 
       allow list: if false;
@@ -55,7 +65,8 @@ service cloud.firestore {
       allow create: if isOwner(userId)
         && validProfile(request.resource.data)
         && request.resource.data.uid == userId
-        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.email
+          == request.auth.token.email
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
 
@@ -63,7 +74,8 @@ service cloud.firestore {
         && validProfile(request.resource.data)
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
-        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdAt
+          == resource.data.createdAt
         && request.resource.data.updatedAt == request.time
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly([
@@ -79,14 +91,182 @@ service cloud.firestore {
 
     match /study_rooms/{roomId} {
 
-      // Authenticated students can discover study rooms.
       allow get, list: if isSignedIn();
 
-      // Occupancy information is controlled by trusted systems.
       allow create, update, delete: if false;
     }
 
-    // Deny access to collections that have not been configured.
+    match /study_groups/{groupId} {
+
+      function validGroup(data) {
+        return data.keys().hasAll([
+          'name',
+          'description',
+          'courseCode',
+          'ownerId',
+          'ownerName',
+          'maxMembers',
+          'memberIds',
+          'memberNames',
+          'memberCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'description',
+          'courseCode',
+          'ownerId',
+          'ownerName',
+          'maxMembers',
+          'memberIds',
+          'memberNames',
+          'memberCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 3
+        && data.name.size() <= 60
+        && data.description is string
+        && data.description.size() >= 10
+        && data.description.size() <= 500
+        && data.courseCode is string
+        && data.courseCode.matches(
+          '^[A-Z]{2,8} [0-9]{3,5}[A-Z]?$'
+        )
+        && data.ownerId is string
+        && data.ownerName is string
+        && data.ownerName.size() >= 2
+        && data.ownerName.size() <= 80
+        && data.maxMembers is int
+        && data.maxMembers >= 2
+        && data.maxMembers <= 20
+        && data.memberIds is list
+        && data.memberNames is map
+        && data.memberCount is int
+        && data.memberCount >= 1
+        && data.memberCount <= data.maxMembers
+        && data.memberCount == data.memberIds.size()
+        && data.memberIds.toSet().size()
+          == data.memberIds.size()
+        && data.memberNames.keys().toSet()
+          == data.memberIds.toSet()
+        && data.ownerId in data.memberIds
+        && data.memberNames[data.ownerId] == data.ownerName
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+      }
+
+      function membershipFieldsOnly() {
+        return request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'memberIds',
+            'memberNames',
+            'memberCount',
+            'updatedAt'
+          ]);
+      }
+
+      function validJoin() {
+        let oldIds = resource.data.memberIds.toSet();
+        let newIds =
+          request.resource.data.memberIds.toSet();
+        let namesDiff =
+          request.resource.data.memberNames.diff(
+            resource.data.memberNames
+          );
+
+        return !(request.auth.uid in oldIds)
+          && request.auth.uid in newIds
+          && resource.data.memberCount
+            < resource.data.maxMembers
+          && request.resource.data.memberCount
+            == resource.data.memberCount + 1
+          && newIds.difference(oldIds)
+            == [request.auth.uid].toSet()
+          && oldIds.difference(newIds).size() == 0
+          && namesDiff.addedKeys()
+            == [request.auth.uid].toSet()
+          && namesDiff.changedKeys().size() == 0
+          && namesDiff.removedKeys().size() == 0
+          && request.resource.data.memberNames[
+            request.auth.uid
+          ] == currentProfile().displayName
+          && hasCourse(resource.data.courseCode);
+      }
+
+      function validLeave() {
+        let oldIds = resource.data.memberIds.toSet();
+        let newIds =
+          request.resource.data.memberIds.toSet();
+        let namesDiff =
+          request.resource.data.memberNames.diff(
+            resource.data.memberNames
+          );
+
+        return request.auth.uid in oldIds
+          && request.auth.uid != resource.data.ownerId
+          && !(request.auth.uid in newIds)
+          && request.resource.data.memberCount
+            == resource.data.memberCount - 1
+          && oldIds.difference(newIds)
+            == [request.auth.uid].toSet()
+          && newIds.difference(oldIds).size() == 0
+          && namesDiff.removedKeys()
+            == [request.auth.uid].toSet()
+          && namesDiff.addedKeys().size() == 0
+          && namesDiff.changedKeys().size() == 0;
+      }
+
+      function validOwnerRemoval() {
+        let oldIds = resource.data.memberIds.toSet();
+        let newIds =
+          request.resource.data.memberIds.toSet();
+        let removedIds = oldIds.difference(newIds);
+        let namesDiff =
+          request.resource.data.memberNames.diff(
+            resource.data.memberNames
+          );
+
+        return request.auth.uid == resource.data.ownerId
+          && removedIds.size() == 1
+          && !(resource.data.ownerId in removedIds)
+          && newIds.difference(oldIds).size() == 0
+          && request.resource.data.memberCount
+            == resource.data.memberCount - 1
+          && namesDiff.removedKeys() == removedIds
+          && namesDiff.addedKeys().size() == 0
+          && namesDiff.changedKeys().size() == 0;
+      }
+
+      allow get, list: if isSignedIn();
+
+      allow create: if isSignedIn()
+        && validGroup(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerName
+          == currentProfile().displayName
+        && request.resource.data.memberCount == 1
+        && request.resource.data.memberIds
+          == [request.auth.uid]
+        && hasCourse(request.resource.data.courseCode)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && validGroup(request.resource.data)
+        && membershipFieldsOnly()
+        && request.resource.data.updatedAt == request.time
+        && (
+          validJoin()
+          || validLeave()
+          || validOwnerRemoval()
+        );
+
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
