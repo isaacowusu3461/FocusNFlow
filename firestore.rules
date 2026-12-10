@@ -77,6 +77,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /study_rooms/{roomId} {
+
+      // Authenticated students can discover study rooms.
+      allow get, list: if isSignedIn();
+
+      // Occupancy information is controlled by trusted systems.
+      allow create, update, delete: if false;
+    }
+
     // Deny access to collections that have not been configured.
     match /{document=**} {
       allow read, write: if false;

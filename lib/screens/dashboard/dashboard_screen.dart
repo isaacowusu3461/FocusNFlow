@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/feature_placeholder.dart';
 import '../profile/profile_screen.dart';
+import '../rooms/rooms_screen.dart';
 import 'home_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -199,13 +200,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget _buildApplication(AppUser user) {
     final pages = [
       HomeScreen(user: user, onNavigate: _navigate),
-      const FeaturePlaceholder(
-        title: 'Study Rooms',
-        description:
-            'Discover available campus study spaces '
-            'and check their occupancy in real time.',
-        icon: Icons.meeting_room_outlined,
-      ),
+
+      // Display live Firestore study room information.
+      const RoomsScreen(),
+
       const FeaturePlaceholder(
         title: 'Study Groups',
         description:
