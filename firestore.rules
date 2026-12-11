@@ -452,17 +452,14 @@ service cloud.firestore {
           && data.startAt is timestamp
           && data.endAt is timestamp
           && data.endAt > data.startAt
-          && data.endAt - data.startAt
-            >= duration.value(15, 'm')
-          && data.endAt - data.startAt
-            <= duration.value(8, 'h')
+          && data.endAt - data.startAt >= duration.value(15, 'm')
+          && data.endAt - data.startAt <= duration.value(8, 'h')
           && data.responses is map
           && data.responses.values().hasOnly([
-            'pending',
             'accepted',
-            'declined'
+            'declined',
+            'pending'
           ])
-          && data.organizerId in data.responses
           && data.responses[data.organizerId] == 'accepted'
           && data.status in ['active', 'cancelled']
           && data.revision is int
@@ -583,22 +580,18 @@ service cloud.firestore {
           ).data;
         }
 
-        // Only current group members can access the timer.
         function timerMember() {
           return isSignedIn()
             && request.auth.uid in timerGroup().memberIds;
         }
 
-        // The organizer and group owner can control the timer.
         function timerController() {
-          return timerMember()
-            && (
-              request.auth.uid == resource.data.controllerId
-              || request.auth.uid == timerGroup().ownerId
-            );
+          return timerMember() && (
+            request.auth.uid == resource.data.controllerId
+            || request.auth.uid == timerGroup().ownerId
+          );
         }
 
-        // Validate timer fields, duration and state.
         function validTimer(data) {
           let fields = [
             'controllerId',
@@ -620,11 +613,7 @@ service cloud.firestore {
             && data.remainingSeconds is int
             && data.remainingSeconds >= 1
             && data.remainingSeconds <= data.durationSeconds
-            && data.status in [
-              'idle',
-              'running',
-              'paused'
-            ]
+            && data.status in ['idle', 'running', 'paused']
             && data.revision is int
             && data.revision >= 1
             && data.updatedAt == request.time
@@ -641,7 +630,6 @@ service cloud.firestore {
             );
         }
 
-        // A new timer must start with its full duration.
         function validStart(data) {
           return data.controllerId == request.auth.uid
             && data.status == 'running'
@@ -649,33 +637,20 @@ service cloud.firestore {
             && data.startedAt == request.time;
         }
 
-        // Validate elapsed time when pausing the timer.
         function validPause(data) {
-          let elapsed =
-            request.time - resource.data.startedAt;
-
+          let elapsed = request.time - resource.data.startedAt;
           let consumed =
-            resource.data.remainingSeconds
-              - data.remainingSeconds;
+            resource.data.remainingSeconds - data.remainingSeconds;
 
           return resource.data.status == 'running'
             && data.status == 'paused'
             && consumed >= 0
             && elapsed < duration.value(
-              resource.data.remainingSeconds,
-              's'
+              resource.data.remainingSeconds, 's'
             )
-
-            // Allow a small tolerance for network latency
-            // and differences between device clocks.
-            && elapsed >= duration.value(
-              consumed - 3,
-              's'
-            )
-            && elapsed <= duration.value(
-              consumed + 3,
-              's'
-            )
+            // Allow a small tolerance for network latency and clock skew.
+            && elapsed >= duration.value(consumed - 3, 's')
+            && elapsed <= duration.value(consumed + 3, 's')
             && data.diff(resource.data)
               .affectedKeys().hasOnly([
                 'remainingSeconds',
@@ -686,7 +661,6 @@ service cloud.firestore {
               ]);
         }
 
-        // Only a paused timer can be resumed.
         function validResume(data) {
           return resource.data.status == 'paused'
             && data.status == 'running'
@@ -700,7 +674,6 @@ service cloud.firestore {
               ]);
         }
 
-        // Reset restores the original duration.
         function validReset(data) {
           return data.status == 'idle'
             && data.remainingSeconds
@@ -715,21 +688,17 @@ service cloud.firestore {
               ]);
         }
 
-        // Each group has only one shared timer.
         allow get: if timerId == 'current'
           && timerMember();
 
         allow list: if false;
 
-        // Any current member can create the first timer.
         allow create: if timerId == 'current'
           && timerMember()
           && validTimer(request.resource.data)
           && request.resource.data.revision == 1
           && validStart(request.resource.data);
 
-        // Only authorized controllers can change timer state.
-        // The revision must increase with every update.
         allow update: if timerId == 'current'
           && timerController()
           && validTimer(request.resource.data)
@@ -749,8 +718,104 @@ service cloud.firestore {
             || validReset(request.resource.data)
           );
 
-        // Reset the timer instead of deleting its document.
         allow delete: if false;
+      }
+
+      // Commit 11: Group study resources.
+      match /resources/{resourceId} {
+
+        function resourceGroup() {
+          return get(
+            /databases/$(database)/documents/study_groups/$(groupId)
+          ).data;
+        }
+
+        function isResourceMember() {
+          return isSignedIn()
+            && request.auth.uid in resourceGroup().memberIds;
+        }
+
+        // Make sure the file extension matches its content type.
+        function validResourceType(data) {
+          return (
+            data.contentType == 'application/pdf'
+            && data.fileName.matches('.+[.][pP][dD][fF]')
+          ) || (
+            data.contentType == 'image/png'
+            && data.fileName.matches('.+[.][pP][nN][gG]')
+          ) || (
+            data.contentType == 'image/jpeg'
+            && (
+              data.fileName.matches('.+[.][jJ][pP][gG]')
+              || data.fileName.matches('.+[.][jJ][pP][eE][gG]')
+            )
+          ) || (
+            data.contentType == 'text/plain'
+            && data.fileName.matches('.+[.][tT][xX][tT]')
+          );
+        }
+
+        // Validate resource metadata before allowing an upload.
+        function validResource(data) {
+          let fields = [
+            'fileName',
+            'storagePath',
+            'contentType',
+            'sizeBytes',
+            'uploaderId',
+            'uploaderName',
+            'createdAt'
+          ];
+
+          return data.keys().hasAll(fields)
+            && data.keys().hasOnly(fields)
+
+            && data.fileName is string
+            && data.fileName.size() > 0
+            && data.fileName.size() <= 150
+            && data.fileName.matches('^[^/\\\\]+$')
+            && !data.fileName.matches(
+              '.*[\\x00-\\x1F\\x7F].*'
+            )
+
+            && data.contentType is string
+            && validResourceType(data)
+
+            // Files must not be empty or exceed 10 MB.
+            && data.sizeBytes is int
+            && data.sizeBytes > 0
+            && data.sizeBytes <= 10485760
+
+            // Members cannot upload under another user's identity.
+            && data.uploaderId == request.auth.uid
+            && data.uploaderName is string
+            && data.uploaderName
+              == resourceGroup().memberNames[request.auth.uid]
+
+            // Every resource must use its assigned Storage path.
+            && data.storagePath
+              == 'study_groups/' + groupId
+                + '/resources/' + resourceId
+
+            && data.createdAt == request.time;
+        }
+
+        // Only current group members can view shared resources.
+        allow read: if isResourceMember();
+
+        // Members can create resources using their own identity.
+        allow create: if isResourceMember()
+          && validResource(request.resource.data);
+
+        // Resource metadata cannot be changed after creation.
+        allow update: if false;
+
+        // Only the uploader or group owner can delete resources.
+        allow delete: if isResourceMember()
+          && (
+            request.auth.uid == resource.data.uploaderId
+            || request.auth.uid == resourceGroup().ownerId
+          );
       }
     }
 

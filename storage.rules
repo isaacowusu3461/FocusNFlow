@@ -1,0 +1,89 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function groupData(groupId) {
+      return firestore.get(
+        /databases/(default)/documents/study_groups/$(groupId)
+      ).data;
+    }
+
+    function resourceData(groupId, resourceId) {
+      return firestore.get(
+        /databases/(default)/documents/study_groups/$(groupId)/resources/$(resourceId)
+      ).data;
+    }
+
+    function isGroupMember(groupId) {
+      return isSignedIn()
+        && request.auth.uid in groupData(groupId).memberIds;
+    }
+
+    function isSupportedType(contentType) {
+      return contentType in [
+        'application/pdf',
+        'image/png',
+        'image/jpeg',
+        'text/plain'
+      ];
+    }
+
+    function validUpload(groupId, resourceId) {
+      let metadata = resourceData(groupId, resourceId);
+
+      return request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && isSupportedType(request.resource.contentType)
+        && metadata.uploaderId == request.auth.uid
+        && metadata.sizeBytes == request.resource.size
+        && metadata.contentType == request.resource.contentType
+        && metadata.storagePath
+          == 'study_groups/' + groupId
+            + '/resources/' + resourceId
+        && request.resource.metadata.uploaderId
+          == request.auth.uid
+        && request.resource.metadata.resourceId
+          == resourceId
+        && request.resource.metadata.groupId == groupId;
+    }
+
+    function canDeleteResource(groupId, resourceId) {
+      return request.auth.uid == groupData(groupId).ownerId
+        || request.auth.uid
+          == resourceData(groupId, resourceId).uploaderId;
+    }
+
+    match /study_groups/{groupId}/resources/{resourceId} {
+
+      // Only current group members can download files.
+      allow get: if isGroupMember(groupId)
+        && firestore.exists(
+          /databases/(default)/documents/study_groups/$(groupId)/resources/$(resourceId)
+        );
+
+      // The application lists resources using Firestore.
+      allow list: if false;
+
+      // Uploads must match their Firestore metadata.
+      allow create: if isGroupMember(groupId)
+        && validUpload(groupId, resourceId);
+
+      // Existing resources cannot be overwritten.
+      allow update: if false;
+
+      // Uploaders and group owners can delete resources.
+      allow delete: if isGroupMember(groupId)
+        && canDeleteResource(groupId, resourceId);
+    }
+
+    // Deny access to every other storage path.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

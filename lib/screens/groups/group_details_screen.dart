@@ -5,6 +5,7 @@ import '../../models/study_group.dart';
 import '../chat/group_chat_screen.dart';
 import '../sessions/group_sessions_screen.dart';
 import '../timer/shared_focus_timer_screen.dart';
+import '../resources/study_resources_screen.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/group_provider.dart';
 import '../../services/group_service.dart';
@@ -388,6 +389,26 @@ class _GroupDetailsScreenState extends ConsumerState<GroupDetailsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => SharedFocusTimerScreen(groupId: group.id),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            // Current group members can share academic resources.
+            Card(
+              elevation: 0,
+              child: ListTile(
+                leading: const Icon(Icons.folder_shared_outlined),
+                title: const Text('Study Resources'),
+                subtitle: const Text(
+                  'Upload, download and share study materials.',
+                ),
+                trailing: const Icon(Icons.arrow_forward_ios),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => StudyResourcesScreen(groupId: group.id),
                     ),
                   );
                 },
