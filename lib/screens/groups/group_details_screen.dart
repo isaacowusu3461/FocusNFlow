@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/study_group.dart';
 import '../chat/group_chat_screen.dart';
+import '../sessions/group_sessions_screen.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/group_provider.dart';
 import '../../services/group_service.dart';
@@ -345,6 +346,27 @@ class _GroupDetailsScreenState extends ConsumerState<GroupDetailsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => GroupChatScreen(groupId: group.id),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            // Members can propose and coordinate study sessions.
+            Card(
+              elevation: 0,
+              child: ListTile(
+                leading: const Icon(Icons.event_available_outlined),
+                title: const Text('Study Sessions'),
+                subtitle: const Text(
+                  'Propose meetings, respond to invitations '
+                  'and coordinate your study schedule.',
+                ),
+                trailing: const Icon(Icons.arrow_forward_ios),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => GroupSessionsScreen(groupId: group.id),
                     ),
                   );
                 },

@@ -378,6 +378,202 @@ service cloud.firestore {
         // Direct document deletion is not allowed.
         allow delete: if false;
       }
+
+      // Commit 9: Study session coordination.
+      match /sessions/{sessionId} {
+
+        function sessionGroup() {
+          return get(
+            /databases/$(database)/documents/study_groups/$(groupId)
+          ).data;
+        }
+
+        function isSessionMember() {
+          return isSignedIn()
+            && request.auth.uid in sessionGroup().memberIds;
+        }
+
+        function isSessionOrganizer() {
+          return isSessionMember()
+            && resource.data.organizerId == request.auth.uid;
+        }
+
+        function isSessionGroupOwner() {
+          return isSessionMember()
+            && sessionGroup().ownerId == request.auth.uid;
+        }
+
+        // Validate the session document structure.
+        function validSession(data) {
+          return data.keys().hasAll([
+            'groupId',
+            'title',
+            'description',
+            'location',
+            'organizerId',
+            'organizerName',
+            'startAt',
+            'endAt',
+            'responses',
+            'status',
+            'revision',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'groupId',
+            'title',
+            'description',
+            'location',
+            'organizerId',
+            'organizerName',
+            'startAt',
+            'endAt',
+            'responses',
+            'status',
+            'revision',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.groupId == groupId
+          && data.title is string
+          && data.title.size() >= 3
+          && data.title.size() <= 80
+          && data.title.matches('(?s).*[^\\s].*')
+          && data.description is string
+          && data.description.size() <= 500
+          && data.location is string
+          && data.location.size() >= 2
+          && data.location.size() <= 120
+          && data.location.matches('(?s).*[^\\s].*')
+          && data.organizerId is string
+          && data.organizerName is string
+          && data.organizerName.size() >= 2
+          && data.organizerName.size() <= 80
+          && data.startAt is timestamp
+          && data.endAt is timestamp
+          && data.endAt > data.startAt
+          && data.endAt - data.startAt
+            >= duration.value(15, 'm')
+          && data.endAt - data.startAt
+            <= duration.value(8, 'h')
+          && data.responses is map
+          && data.responses.values().hasOnly([
+            'pending',
+            'accepted',
+            'declined'
+          ])
+          && data.organizerId in data.responses
+          && data.responses[data.organizerId] == 'accepted'
+          && data.status in ['active', 'cancelled']
+          && data.revision is int
+          && data.revision >= 1
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+        }
+
+        // The organizer starts as accepted.
+        // Every other current member starts as pending.
+        function validInitialResponses(data) {
+          return data.responses.keys().toSet()
+              == sessionGroup().memberIds.toSet()
+            && data.responses[data.organizerId] == 'accepted'
+            && data.responses.values().hasOnly([
+              'accepted',
+              'pending'
+            ])
+            && data.responses.values()
+              .removeAll(['pending']).size() == 1;
+        }
+
+        function sessionIsOpen() {
+          return resource.data.status == 'active'
+            && resource.data.startAt > request.time;
+        }
+
+        // Members may change only their own response.
+        function validResponseUpdate() {
+          return sessionIsOpen()
+            && request.auth.uid != resource.data.organizerId
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly([
+                'responses',
+                'updatedAt'
+              ])
+            && request.resource.data.responses
+              .diff(resource.data.responses)
+              .affectedKeys().hasOnly([
+                request.auth.uid
+              ])
+            && request.resource.data.responses[
+              request.auth.uid
+            ] in ['accepted', 'declined'];
+        }
+
+        // Revising a proposal resets all member responses.
+        function validRevision() {
+          return isSessionOrganizer()
+            && sessionIsOpen()
+            && request.resource.data.startAt > request.time
+            && request.resource.data.revision
+              == resource.data.revision + 1
+            && request.resource.data.status == 'active'
+            && validInitialResponses(request.resource.data)
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly([
+                'title',
+                'description',
+                'location',
+                'startAt',
+                'endAt',
+                'responses',
+                'revision',
+                'updatedAt'
+              ]);
+        }
+
+        // The organizer or group owner can cancel a session.
+        function validCancellation() {
+          return (
+              isSessionOrganizer()
+              || isSessionGroupOwner()
+            )
+            && sessionIsOpen()
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly([
+                'status',
+                'updatedAt'
+              ]);
+        }
+
+        allow get, list: if isSessionMember();
+
+        allow create: if isSessionMember()
+          && validSession(request.resource.data)
+          && request.resource.data.organizerId
+            == request.auth.uid
+          && request.resource.data.organizerName
+            == sessionGroup().memberNames[request.auth.uid]
+          && request.resource.data.startAt > request.time
+          && request.resource.data.status == 'active'
+          && request.resource.data.revision == 1
+          && validInitialResponses(request.resource.data)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isSessionMember()
+          && validSession(request.resource.data)
+          && request.resource.data.updatedAt == request.time
+          && (
+            validResponseUpdate()
+            || validRevision()
+            || validCancellation()
+          );
+
+        // Cancel sessions instead of deleting their history.
+        allow delete: if false;
+      }
     }
 
     // Deny access to collections without explicit permissions.

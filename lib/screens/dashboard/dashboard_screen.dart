@@ -5,6 +5,7 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/feature_placeholder.dart';
+import '../calendar/calendar_screen.dart';
 import '../groups/groups_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rooms/rooms_screen.dart';
@@ -186,7 +187,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 SizedBox(height: 8),
                 Text(
                   'Notifications will be available '
-                  'after messaging integration.',
+                  'after notification integration.',
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 16),
@@ -207,13 +208,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       // Course-based study group discovery.
       const GroupsScreen(),
 
-      const FeaturePlaceholder(
-        title: 'Study Calendar',
-        description:
-            'Schedule study sessions and '
-            'manage your academic commitments.',
-        icon: Icons.calendar_month_outlined,
-      ),
+      // Real-time study sessions from the student's groups.
+      const CalendarScreen(),
+
       const FeaturePlaceholder(
         title: 'Focus Timer',
         description:
