@@ -9,6 +9,7 @@ import '../calendar/calendar_screen.dart';
 import '../groups/groups_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rooms/rooms_screen.dart';
+import '../timer/focus_timer_screen.dart';
 import 'home_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -211,13 +212,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       // Real-time study sessions from the student's groups.
       const CalendarScreen(),
 
-      const FeaturePlaceholder(
-        title: 'Focus Timer',
-        description:
-            'Start individual or shared '
-            'focus sessions with your study group.',
-        icon: Icons.timer_outlined,
-      ),
+      // Individual and shared focus sessions.
+      const FocusTimerScreen(),
+
       const FeaturePlaceholder(
         title: 'AI Study Planner',
         description:
@@ -225,6 +222,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             'based on deadlines and availability.',
         icon: Icons.auto_awesome,
       ),
+
       ProfileScreen(key: ValueKey(user.uid), user: user),
     ];
 

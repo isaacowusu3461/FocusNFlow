@@ -1,4 +1,3 @@
-
 rules_version = '2';
 
 service cloud.firestore {
@@ -572,6 +571,185 @@ service cloud.firestore {
           );
 
         // Cancel sessions instead of deleting their history.
+        allow delete: if false;
+      }
+
+      // Commit 10: Shared focus timer.
+      match /focus_timers/{timerId} {
+
+        function timerGroup() {
+          return get(
+            /databases/$(database)/documents/study_groups/$(groupId)
+          ).data;
+        }
+
+        // Only current group members can access the timer.
+        function timerMember() {
+          return isSignedIn()
+            && request.auth.uid in timerGroup().memberIds;
+        }
+
+        // The organizer and group owner can control the timer.
+        function timerController() {
+          return timerMember()
+            && (
+              request.auth.uid == resource.data.controllerId
+              || request.auth.uid == timerGroup().ownerId
+            );
+        }
+
+        // Validate timer fields, duration and state.
+        function validTimer(data) {
+          let fields = [
+            'controllerId',
+            'durationSeconds',
+            'remainingSeconds',
+            'status',
+            'startedAt',
+            'updatedAt',
+            'revision'
+          ];
+
+          return data.keys().hasAll(fields)
+            && data.keys().hasOnly(fields)
+            && data.controllerId is string
+            && data.durationSeconds is int
+            && data.durationSeconds >= 60
+            && data.durationSeconds <= 7200
+            && data.durationSeconds % 60 == 0
+            && data.remainingSeconds is int
+            && data.remainingSeconds >= 1
+            && data.remainingSeconds <= data.durationSeconds
+            && data.status in [
+              'idle',
+              'running',
+              'paused'
+            ]
+            && data.revision is int
+            && data.revision >= 1
+            && data.updatedAt == request.time
+            && (
+              (
+                data.status == 'running'
+                && data.startedAt is timestamp
+              )
+              ||
+              (
+                data.status != 'running'
+                && data.startedAt == null
+              )
+            );
+        }
+
+        // A new timer must start with its full duration.
+        function validStart(data) {
+          return data.controllerId == request.auth.uid
+            && data.status == 'running'
+            && data.remainingSeconds == data.durationSeconds
+            && data.startedAt == request.time;
+        }
+
+        // Validate elapsed time when pausing the timer.
+        function validPause(data) {
+          let elapsed =
+            request.time - resource.data.startedAt;
+
+          let consumed =
+            resource.data.remainingSeconds
+              - data.remainingSeconds;
+
+          return resource.data.status == 'running'
+            && data.status == 'paused'
+            && consumed >= 0
+            && elapsed < duration.value(
+              resource.data.remainingSeconds,
+              's'
+            )
+
+            // Allow a small tolerance for network latency
+            // and differences between device clocks.
+            && elapsed >= duration.value(
+              consumed - 3,
+              's'
+            )
+            && elapsed <= duration.value(
+              consumed + 3,
+              's'
+            )
+            && data.diff(resource.data)
+              .affectedKeys().hasOnly([
+                'remainingSeconds',
+                'status',
+                'startedAt',
+                'updatedAt',
+                'revision'
+              ]);
+        }
+
+        // Only a paused timer can be resumed.
+        function validResume(data) {
+          return resource.data.status == 'paused'
+            && data.status == 'running'
+            && data.startedAt == request.time
+            && data.diff(resource.data)
+              .affectedKeys().hasOnly([
+                'status',
+                'startedAt',
+                'updatedAt',
+                'revision'
+              ]);
+        }
+
+        // Reset restores the original duration.
+        function validReset(data) {
+          return data.status == 'idle'
+            && data.remainingSeconds
+              == resource.data.durationSeconds
+            && data.diff(resource.data)
+              .affectedKeys().hasOnly([
+                'remainingSeconds',
+                'status',
+                'startedAt',
+                'updatedAt',
+                'revision'
+              ]);
+        }
+
+        // Each group has only one shared timer.
+        allow get: if timerId == 'current'
+          && timerMember();
+
+        allow list: if false;
+
+        // Any current member can create the first timer.
+        allow create: if timerId == 'current'
+          && timerMember()
+          && validTimer(request.resource.data)
+          && request.resource.data.revision == 1
+          && validStart(request.resource.data);
+
+        // Only authorized controllers can change timer state.
+        // The revision must increase with every update.
+        allow update: if timerId == 'current'
+          && timerController()
+          && validTimer(request.resource.data)
+          && request.resource.data.revision
+            == resource.data.revision + 1
+          && (
+            (
+              resource.data.status == 'idle'
+              && validStart(request.resource.data)
+            )
+            ||
+            (
+              resource.data.status == 'running'
+              && validPause(request.resource.data)
+            )
+            || validResume(request.resource.data)
+            || validReset(request.resource.data)
+          );
+
+        // Reset the timer instead of deleting its document.
         allow delete: if false;
       }
     }

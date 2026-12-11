@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/study_group.dart';
 import '../chat/group_chat_screen.dart';
 import '../sessions/group_sessions_screen.dart';
+import '../timer/shared_focus_timer_screen.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/group_provider.dart';
 import '../../services/group_service.dart';
@@ -367,6 +368,26 @@ class _GroupDetailsScreenState extends ConsumerState<GroupDetailsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => GroupSessionsScreen(groupId: group.id),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            // Current members can join a synchronized focus session.
+            Card(
+              elevation: 0,
+              child: ListTile(
+                leading: const Icon(Icons.timer_outlined),
+                title: const Text('Shared Focus Timer'),
+                subtitle: const Text(
+                  'Start or join a synchronized focus session.',
+                ),
+                trailing: const Icon(Icons.arrow_forward_ios),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SharedFocusTimerScreen(groupId: group.id),
                     ),
                   );
                 },
