@@ -265,8 +265,122 @@ service cloud.firestore {
         );
 
       allow delete: if false;
+
+      // Commit 8: Group messaging security rules.
+      match /messages/{messageId} {
+
+        function parentGroup() {
+          return get(
+            /databases/$(database)/documents/study_groups/$(groupId)
+          ).data;
+        }
+
+        // Only current group members can access messages.
+        function isGroupMember() {
+          return isSignedIn()
+            && request.auth.uid in parentGroup().memberIds;
+        }
+
+        function isGroupOwner() {
+          return isGroupMember()
+            && request.auth.uid == parentGroup().ownerId;
+        }
+
+        // Validate the message structure and field types.
+        function validMessage(data) {
+          return data.keys().hasAll([
+            'senderId',
+            'senderName',
+            'text',
+            'createdAt',
+            'clientCreatedAt',
+            'isDeleted',
+            'deletedAt',
+            'deletedBy'
+          ])
+          && data.keys().hasOnly([
+            'senderId',
+            'senderName',
+            'text',
+            'createdAt',
+            'clientCreatedAt',
+            'isDeleted',
+            'deletedAt',
+            'deletedBy'
+          ])
+          && data.senderId is string
+          && data.senderName is string
+          && data.senderName.size() >= 2
+          && data.senderName.size() <= 80
+          && data.text is string
+          && data.text.size() <= 1000
+          && data.createdAt is timestamp
+          && data.clientCreatedAt is timestamp
+          && data.isDeleted is bool
+          && (
+            (
+              data.isDeleted == false
+              && data.deletedAt == null
+              && data.deletedBy == null
+            )
+            ||
+            (
+              data.isDeleted == true
+              && data.text == ''
+              && data.deletedAt is timestamp
+              && data.deletedBy is string
+            )
+          );
+        }
+
+        // Non-members cannot read or query group messages.
+        allow get, list: if isGroupMember();
+
+        // Members can send messages using their own identity.
+        allow create: if isGroupMember()
+          && validMessage(request.resource.data)
+          && request.resource.data.senderId
+            == request.auth.uid
+          && request.resource.data.senderName
+            == parentGroup().memberNames[request.auth.uid]
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.matches(
+            '(?s).*[^\\s].*'
+          )
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.isDeleted == false
+          && request.resource.data.deletedAt == null
+          && request.resource.data.deletedBy == null;
+
+        // Senders can delete their own messages.
+        // Group owners can also moderate other messages.
+        allow update: if isGroupMember()
+          && (
+            resource.data.senderId == request.auth.uid
+            || isGroupOwner()
+          )
+          && validMessage(request.resource.data)
+          && resource.data.isDeleted == false
+          && request.resource.data.isDeleted == true
+          && request.resource.data.text == ''
+          && request.resource.data.deletedAt == request.time
+          && request.resource.data.deletedBy
+            == request.auth.uid
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'text',
+              'isDeleted',
+              'deletedAt',
+              'deletedBy'
+            ]);
+
+        // Keep deleted message placeholders in the conversation.
+        // Direct document deletion is not allowed.
+        allow delete: if false;
+      }
     }
 
+    // Deny access to collections without explicit permissions.
     match /{document=**} {
       allow read, write: if false;
     }

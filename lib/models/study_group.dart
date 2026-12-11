@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class StudyGroup {
@@ -30,10 +29,7 @@ class StudyGroup {
     this.updatedAt,
   });
 
-  factory StudyGroup.fromMap(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  factory StudyGroup.fromMap(String id, Map<String, dynamic> data) {
     return StudyGroup(
       id: id,
       name: data['name'] as String? ?? '',
@@ -42,18 +38,11 @@ class StudyGroup {
       ownerId: data['ownerId'] as String? ?? '',
       ownerName: data['ownerName'] as String? ?? '',
       maxMembers: (data['maxMembers'] as num?)?.toInt() ?? 2,
-      memberIds: List<String>.from(
-        data['memberIds'] ?? [],
-      ),
-      memberNames: Map<String, String>.from(
-        data['memberNames'] ?? {},
-      ),
-      memberCount:
-          (data['memberCount'] as num?)?.toInt() ?? 0,
-      createdAt:
-          (data['createdAt'] as Timestamp?)?.toDate(),
-      updatedAt:
-          (data['updatedAt'] as Timestamp?)?.toDate(),
+      memberIds: List<String>.from(data['memberIds'] ?? []),
+      memberNames: Map<String, String>.from(data['memberNames'] ?? {}),
+      memberCount: (data['memberCount'] as num?)?.toInt() ?? 0,
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
+      updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
     );
   }
 
@@ -78,27 +67,18 @@ class StudyGroup {
   double get membershipRatio {
     if (maxMembers <= 0) return 0;
 
-    return (memberCount / maxMembers)
-        .clamp(0.0, 1.0)
-        .toDouble();
+    return (memberCount / maxMembers).clamp(0.0, 1.0).toDouble();
   }
 
   bool canJoin(String userId) {
-    return userId.isNotEmpty &&
-        !isMember(userId) &&
-        !isFull;
+    return userId.isNotEmpty && !isMember(userId) && !isFull;
   }
 
   bool canLeave(String userId) {
     return isMember(userId) && !isOwner(userId);
   }
 
-  bool canRemoveMember(
-    String requesterId,
-    String targetId,
-  ) {
-    return isOwner(requesterId) &&
-        targetId != ownerId &&
-        isMember(targetId);
+  bool canRemoveMember(String requesterId, String targetId) {
+    return isOwner(requesterId) && targetId != ownerId && isMember(targetId);
   }
 }

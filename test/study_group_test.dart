@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:focusnflow/models/study_group.dart';
@@ -10,10 +9,7 @@ void main() {
     String name = 'Mobile Development Group',
     String courseCode = 'CSC 6360',
     int maxMembers = 6,
-    List<String> memberIds = const [
-      'owner',
-      'member-a',
-    ],
+    List<String> memberIds = const ['owner', 'member-a'],
   }) {
     return StudyGroup(
       id: id,
@@ -34,33 +30,19 @@ void main() {
 
   group('Group validation', () {
     test('Valid group name is accepted', () {
-      expect(
-        GroupService.validateName('Study Group'),
-        isNull,
-      );
+      expect(GroupService.validateName('Study Group'), isNull);
     });
 
     test('Empty group name is rejected', () {
-      expect(
-        GroupService.validateName(''),
-        isNotNull,
-      );
+      expect(GroupService.validateName(''), isNotNull);
     });
 
     test('Short group name is rejected', () {
-      expect(
-        GroupService.validateName('AB'),
-        isNotNull,
-      );
+      expect(GroupService.validateName('AB'), isNotNull);
     });
 
     test('Long group name is rejected', () {
-      expect(
-        GroupService.validateName(
-          List.filled(61, 'a').join(),
-        ),
-        isNotNull,
-      );
+      expect(GroupService.validateName(List.filled(61, 'a').join()), isNotNull);
     });
 
     test('Valid description is accepted', () {
@@ -73,40 +55,26 @@ void main() {
     });
 
     test('Short description is rejected', () {
-      expect(
-        GroupService.validateDescription('Study'),
-        isNotNull,
-      );
+      expect(GroupService.validateDescription('Study'), isNotNull);
     });
 
     test('Long description is rejected', () {
       expect(
-        GroupService.validateDescription(
-          List.filled(501, 'a').join(),
-        ),
+        GroupService.validateDescription(List.filled(501, 'a').join()),
         isNotNull,
       );
     });
 
     test('Valid course code is accepted', () {
-      expect(
-        GroupService.validateCourse('CSC 6360'),
-        isNull,
-      );
+      expect(GroupService.validateCourse('CSC 6360'), isNull);
     });
 
     test('Invalid course code is rejected', () {
-      expect(
-        GroupService.validateCourse('Invalid'),
-        isNotNull,
-      );
+      expect(GroupService.validateCourse('Invalid'), isNotNull);
     });
 
     test('Course normalization works', () {
-      expect(
-        GroupService.normalizeCourse(' csc6360 '),
-        'CSC 6360',
-      );
+      expect(GroupService.normalizeCourse(' csc6360 '), 'CSC 6360');
     });
 
     test('Minimum and maximum capacities are accepted', () {
@@ -143,97 +111,49 @@ void main() {
     });
 
     test('Membership ratio is calculated correctly', () {
-      expect(
-        makeGroup(maxMembers: 4).membershipRatio,
-        0.5,
-      );
+      expect(makeGroup(maxMembers: 4).membershipRatio, 0.5);
     });
 
     test('Full group is detected', () {
-      expect(
-        makeGroup(maxMembers: 2).isFull,
-        isTrue,
-      );
+      expect(makeGroup(maxMembers: 2).isFull, isTrue);
     });
 
     test('New student can join an open group', () {
-      expect(
-        makeGroup().canJoin('outsider'),
-        isTrue,
-      );
+      expect(makeGroup().canJoin('outsider'), isTrue);
     });
 
     test('Duplicate membership is prevented', () {
-      expect(
-        makeGroup().canJoin('member-a'),
-        isFalse,
-      );
+      expect(makeGroup().canJoin('member-a'), isFalse);
     });
 
     test('Full group cannot accept another member', () {
-      expect(
-        makeGroup(maxMembers: 2).canJoin('outsider'),
-        isFalse,
-      );
+      expect(makeGroup(maxMembers: 2).canJoin('outsider'), isFalse);
     });
 
     test('Existing member can leave', () {
-      expect(
-        makeGroup().canLeave('member-a'),
-        isTrue,
-      );
+      expect(makeGroup().canLeave('member-a'), isTrue);
     });
 
     test('Owner cannot leave', () {
-      expect(
-        makeGroup().canLeave('owner'),
-        isFalse,
-      );
+      expect(makeGroup().canLeave('owner'), isFalse);
     });
 
     test('Non-member cannot leave', () {
-      expect(
-        makeGroup().canLeave('outsider'),
-        isFalse,
-      );
+      expect(makeGroup().canLeave('outsider'), isFalse);
     });
 
     test('Owner can remove another member', () {
-      expect(
-        makeGroup().canRemoveMember(
-          'owner',
-          'member-a',
-        ),
-        isTrue,
-      );
+      expect(makeGroup().canRemoveMember('owner', 'member-a'), isTrue);
     });
 
     test('Unauthorized member removal is rejected', () {
       final group = makeGroup();
 
-      expect(
-        group.canRemoveMember(
-          'member-a',
-          'owner',
-        ),
-        isFalse,
-      );
+      expect(group.canRemoveMember('member-a', 'owner'), isFalse);
 
-      expect(
-        group.canRemoveMember(
-          'owner',
-          'owner',
-        ),
-        isFalse,
-      );
+      expect(group.canRemoveMember('owner', 'owner'), isFalse);
 
-      expect(
-        group.canRemoveMember(
-          'owner',
-          'outsider',
-        ),
-        isFalse,
-      );
+      expect(group.canRemoveMember('owner', 'outsider'), isFalse);
     });
   });
 
@@ -275,10 +195,7 @@ void main() {
         courseCode: 'csc6360',
       );
 
-      expect(
-        result.map((group) => group.id).toList(),
-        ['group-a', 'group-c'],
-      );
+      expect(result.map((group) => group.id).toList(), ['group-a', 'group-c']);
     });
 
     test('My Groups returns existing memberships', () {
@@ -288,10 +205,7 @@ void main() {
         myGroupsOnly: true,
       );
 
-      expect(
-        result.map((group) => group.id).toList(),
-        ['group-a', 'group-b'],
-      );
+      expect(result.map((group) => group.id).toList(), ['group-a', 'group-b']);
     });
 
     test('Combined filters exclude full and joined groups', () {

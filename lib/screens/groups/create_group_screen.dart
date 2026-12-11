@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,18 +8,13 @@ import '../../services/group_service.dart';
 class CreateGroupScreen extends ConsumerStatefulWidget {
   final AppUser user;
 
-  const CreateGroupScreen({
-    super.key,
-    required this.user,
-  });
+  const CreateGroupScreen({super.key, required this.user});
 
   @override
-  ConsumerState<CreateGroupScreen> createState() =>
-      _CreateGroupScreenState();
+  ConsumerState<CreateGroupScreen> createState() => _CreateGroupScreenState();
 }
 
-class _CreateGroupScreenState
-    extends ConsumerState<CreateGroupScreen> {
+class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
@@ -101,17 +95,14 @@ class _CreateGroupScreenState
     final courses = widget.user.courses.toSet().toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create Study Group'),
-      ),
+      appBar: AppBar(title: const Text('Create Study Group')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Icon(
                   Icons.group_add_outlined,
@@ -122,10 +113,7 @@ class _CreateGroupScreenState
                 const Text(
                   'Study Together',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -154,10 +142,7 @@ class _CreateGroupScreenState
                     prefixIcon: Icon(Icons.menu_book),
                   ),
                   items: courses.map((course) {
-                    return DropdownMenuItem(
-                      value: course,
-                      child: Text(course),
-                    );
+                    return DropdownMenuItem(value: course, child: Text(course));
                   }).toList(),
                   onChanged: _isSaving
                       ? null
@@ -167,9 +152,7 @@ class _CreateGroupScreenState
                           });
                         },
                   validator: (value) {
-                    return value == null
-                        ? 'Select a course'
-                        : null;
+                    return value == null ? 'Select a course' : null;
                   },
                 ),
                 const SizedBox(height: 20),
@@ -179,8 +162,7 @@ class _CreateGroupScreenState
                   minLines: 4,
                   maxLines: 6,
                   maxLength: 500,
-                  validator:
-                      GroupService.validateDescription,
+                  validator: GroupService.validateDescription,
                   decoration: const InputDecoration(
                     labelText: 'Group Description',
                     hintText: 'Describe your study goals...',
@@ -212,9 +194,7 @@ class _CreateGroupScreenState
                 const Text(
                   'The group owner is included '
                   'in the maximum capacity.',
-                  style: TextStyle(
-                    color: Color(0xFF64748B),
-                  ),
+                  style: TextStyle(color: Color(0xFF64748B)),
                 ),
                 const SizedBox(height: 20),
                 if (courses.isEmpty)
@@ -225,36 +205,24 @@ class _CreateGroupScreenState
                   ),
                 if (_errorMessage != null)
                   Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: 16,
-                    ),
+                    padding: const EdgeInsets.only(bottom: 16),
                     child: Text(
                       _errorMessage!,
                       style: TextStyle(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .error,
+                        color: Theme.of(context).colorScheme.error,
                       ),
                     ),
                   ),
                 FilledButton.icon(
-                  onPressed: _isSaving || courses.isEmpty
-                      ? null
-                      : _createGroup,
+                  onPressed: _isSaving || courses.isEmpty ? null : _createGroup,
                   icon: _isSaving
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.group_add),
-                  label: Text(
-                    _isSaving
-                        ? 'Creating...'
-                        : 'Create Group',
-                  ),
+                  label: Text(_isSaving ? 'Creating...' : 'Create Group'),
                 ),
               ],
             ),

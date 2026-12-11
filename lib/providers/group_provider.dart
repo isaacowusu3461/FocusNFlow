@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/study_group.dart';
@@ -9,8 +8,7 @@ final groupServiceProvider = Provider<GroupService>((ref) {
   return GroupService();
 });
 
-final studyGroupsProvider =
-    StreamProvider.autoDispose<List<StudyGroup>>((ref) {
+final studyGroupsProvider = StreamProvider.autoDispose<List<StudyGroup>>((ref) {
   final user = ref.watch(authStateProvider).asData?.value;
 
   if (user == null) {
@@ -20,8 +18,9 @@ final studyGroupsProvider =
   return ref.watch(groupServiceProvider).watchGroups();
 });
 
-final myStudyGroupsProvider =
-    StreamProvider.autoDispose<List<StudyGroup>>((ref) {
+final myStudyGroupsProvider = StreamProvider.autoDispose<List<StudyGroup>>((
+  ref,
+) {
   final user = ref.watch(authStateProvider).asData?.value;
 
   if (user == null) {
@@ -31,18 +30,13 @@ final myStudyGroupsProvider =
   return ref.watch(groupServiceProvider).watchMyGroups();
 });
 
-final studyGroupProvider =
-    StreamProvider.autoDispose.family<StudyGroup?, String>(
-  (ref, groupId) {
-    final user =
-        ref.watch(authStateProvider).asData?.value;
+final studyGroupProvider = StreamProvider.autoDispose
+    .family<StudyGroup?, String>((ref, groupId) {
+      final user = ref.watch(authStateProvider).asData?.value;
 
-    if (user == null) {
-      return Stream.value(null);
-    }
+      if (user == null) {
+        return Stream.value(null);
+      }
 
-    return ref.watch(groupServiceProvider).watchGroup(
-          groupId,
-        );
-  },
-);
+      return ref.watch(groupServiceProvider).watchGroup(groupId);
+    });

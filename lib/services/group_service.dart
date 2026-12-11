@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -18,12 +17,9 @@ class GroupService {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  GroupService({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  })  : _firestore =
-            firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  GroupService({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   CollectionReference<Map<String, dynamic>> get _groups =>
       _firestore.collection('study_groups');
@@ -32,9 +28,7 @@ class GroupService {
     final user = _auth.currentUser;
 
     if (user == null) {
-      throw const GroupException(
-        'You must be signed in.',
-      );
+      throw const GroupException('You must be signed in.');
     }
 
     return user;
@@ -94,37 +88,25 @@ class GroupService {
   }
 
   Stream<List<StudyGroup>> watchGroups() {
-    return _groups
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map((snapshot) {
+    return _groups.orderBy('createdAt', descending: true).snapshots().map((
+      snapshot,
+    ) {
       return snapshot.docs.map((document) {
-        return StudyGroup.fromMap(
-          document.id,
-          document.data(),
-        );
+        return StudyGroup.fromMap(document.id, document.data());
       }).toList();
     });
   }
 
-  Stream<List<StudyGroup>> watchGroupsByCourse(
-    String courseCode,
-  ) {
+  Stream<List<StudyGroup>> watchGroupsByCourse(String courseCode) {
     return _groups
-        .where(
-          'courseCode',
-          isEqualTo: normalizeCourse(courseCode),
-        )
+        .where('courseCode', isEqualTo: normalizeCourse(courseCode))
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) {
-      return snapshot.docs.map((document) {
-        return StudyGroup.fromMap(
-          document.id,
-          document.data(),
-        );
-      }).toList();
-    });
+          return snapshot.docs.map((document) {
+            return StudyGroup.fromMap(document.id, document.data());
+          }).toList();
+        });
   }
 
   Stream<List<StudyGroup>> watchMyGroups() {
@@ -135,26 +117,18 @@ class GroupService {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) {
-      return snapshot.docs.map((document) {
-        return StudyGroup.fromMap(
-          document.id,
-          document.data(),
-        );
-      }).toList();
-    });
+          return snapshot.docs.map((document) {
+            return StudyGroup.fromMap(document.id, document.data());
+          }).toList();
+        });
   }
 
   Stream<StudyGroup?> watchGroup(String groupId) {
-    return _groups.doc(groupId).snapshots().map(
-      (snapshot) {
-        if (!snapshot.exists) return null;
+    return _groups.doc(groupId).snapshots().map((snapshot) {
+      if (!snapshot.exists) return null;
 
-        return StudyGroup.fromMap(
-          snapshot.id,
-          snapshot.data()!,
-        );
-      },
-    );
+      return StudyGroup.fromMap(snapshot.id, snapshot.data()!);
+    });
   }
 
   Future<String> createGroup({
@@ -175,9 +149,7 @@ class GroupService {
     }
 
     if (!isValidCapacity(maxMembers)) {
-      throw const GroupException(
-        'Group capacity must be between 2 and 20.',
-      );
+      throw const GroupException('Group capacity must be between 2 and 20.');
     }
 
     final course = normalizeCourse(courseCode);
@@ -196,18 +168,14 @@ class GroupService {
 
       final data = profile.data()!;
 
-      final courses = List<String>.from(
-        data['courses'] ?? [],
-      ).map(normalizeCourse);
+      final courses = List<String>.from(data['courses'] ?? [])
+          .map(normalizeCourse);
 
       if (!courses.contains(course)) {
-        throw const GroupException(
-          'Add this course to your profile first.',
-        );
+        throw const GroupException('Add this course to your profile first.');
       }
 
-      final displayName =
-          data['displayName'] as String? ?? 'Student';
+      final displayName = data['displayName'] as String? ?? 'Student';
 
       // The creator becomes the first member.
       transaction.set(reference, {
@@ -218,9 +186,7 @@ class GroupService {
         'ownerName': displayName,
         'maxMembers': maxMembers,
         'memberIds': [user.uid],
-        'memberNames': {
-          user.uid: displayName,
-        },
+        'memberNames': {user.uid: displayName},
         'memberCount': 1,
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
@@ -243,39 +209,27 @@ class GroupService {
       );
 
       if (!snapshot.exists) {
-        throw const GroupException(
-          'This study group no longer exists.',
-        );
+        throw const GroupException('This study group no longer exists.');
       }
 
       if (!profile.exists) {
-        throw const GroupException(
-          'Complete your profile before joining.',
-        );
+        throw const GroupException('Complete your profile before joining.');
       }
 
-      final group = StudyGroup.fromMap(
-        snapshot.id,
-        snapshot.data()!,
-      );
+      final group = StudyGroup.fromMap(snapshot.id, snapshot.data()!);
 
       if (group.isMember(user.uid)) {
-        throw const GroupException(
-          'You are already a member of this group.',
-        );
+        throw const GroupException('You are already a member of this group.');
       }
 
       if (group.isFull) {
-        throw const GroupException(
-          'This study group is full.',
-        );
+        throw const GroupException('This study group is full.');
       }
 
       final profileData = profile.data()!;
 
-      final courses = List<String>.from(
-        profileData['courses'] ?? [],
-      ).map(normalizeCourse);
+      final courses = List<String>.from(profileData['courses'] ?? [])
+          .map(normalizeCourse);
 
       if (!courses.contains(group.courseCode)) {
         throw const GroupException(
@@ -283,18 +237,11 @@ class GroupService {
         );
       }
 
-      final displayName =
-          profileData['displayName'] as String? ?? 'Student';
+      final displayName = profileData['displayName'] as String? ?? 'Student';
 
-      final memberIds = [
-        ...group.memberIds,
-        user.uid,
-      ];
+      final memberIds = [...group.memberIds, user.uid];
 
-      final memberNames = {
-        ...group.memberNames,
-        user.uid: displayName,
-      };
+      final memberNames = {...group.memberNames, user.uid: displayName};
 
       // Membership and count are updated together.
       transaction.update(reference, {
@@ -343,15 +290,10 @@ class GroupService {
       final snapshot = await transaction.get(reference);
 
       if (!snapshot.exists) {
-        throw const GroupException(
-          'This study group no longer exists.',
-        );
+        throw const GroupException('This study group no longer exists.');
       }
 
-      final group = StudyGroup.fromMap(
-        snapshot.id,
-        snapshot.data()!,
-      );
+      final group = StudyGroup.fromMap(snapshot.id, snapshot.data()!);
 
       if (targetId == group.ownerId) {
         throw const GroupException(
@@ -359,31 +301,19 @@ class GroupService {
         );
       }
 
-      if (ownerRemoval &&
-          !group.canRemoveMember(
-            requesterId,
-            targetId,
-          )) {
-        throw const GroupException(
-          'Only the owner can remove other members.',
-        );
+      if (ownerRemoval && !group.canRemoveMember(requesterId, targetId)) {
+        throw const GroupException('Only the owner can remove other members.');
       }
 
       if (!ownerRemoval &&
-          (requesterId != targetId ||
-              !group.canLeave(requesterId))) {
-        throw const GroupException(
-          'You cannot leave this group.',
-        );
+          (requesterId != targetId || !group.canLeave(requesterId))) {
+        throw const GroupException('You cannot leave this group.');
       }
 
-      final memberIds = List<String>.from(
-        group.memberIds,
-      )..remove(targetId);
+      final memberIds = List<String>.from(group.memberIds)..remove(targetId);
 
-      final memberNames = Map<String, String>.from(
-        group.memberNames,
-      )..remove(targetId);
+      final memberNames = Map<String, String>.from(group.memberNames)
+        ..remove(targetId);
 
       transaction.update(reference, {
         'memberIds': memberIds,
@@ -407,20 +337,17 @@ class GroupService {
     return groups.where((group) {
       final searchableText =
           '${group.name} ${group.description} '
-          '${group.courseCode} ${group.ownerName}'
+                  '${group.courseCode} ${group.ownerName}'
               .toLowerCase();
 
-      final matchesSearch =
-          searchableText.contains(query);
+      final matchesSearch = searchableText.contains(query);
 
-      final matchesCourse = courseCode.isEmpty ||
-          group.courseCode == normalizeCourse(courseCode);
+      final matchesCourse =
+          courseCode.isEmpty || group.courseCode == normalizeCourse(courseCode);
 
-      final matchesMembership = !myGroupsOnly ||
-          group.isMember(userId);
+      final matchesMembership = !myGroupsOnly || group.isMember(userId);
 
-      final matchesAvailability =
-          !availableOnly || group.canJoin(userId);
+      final matchesAvailability = !availableOnly || group.canJoin(userId);
 
       return matchesSearch &&
           matchesCourse &&

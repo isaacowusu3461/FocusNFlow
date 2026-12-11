@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/study_group.dart';
+import '../chat/group_chat_screen.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/group_provider.dart';
 import '../../services/group_service.dart';
@@ -10,18 +10,13 @@ import '../../services/group_service.dart';
 class GroupDetailsScreen extends ConsumerStatefulWidget {
   final String groupId;
 
-  const GroupDetailsScreen({
-    super.key,
-    required this.groupId,
-  });
+  const GroupDetailsScreen({super.key, required this.groupId});
 
   @override
-  ConsumerState<GroupDetailsScreen> createState() =>
-      _GroupDetailsScreenState();
+  ConsumerState<GroupDetailsScreen> createState() => _GroupDetailsScreenState();
 }
 
-class _GroupDetailsScreenState
-    extends ConsumerState<GroupDetailsScreen> {
+class _GroupDetailsScreenState extends ConsumerState<GroupDetailsScreen> {
   bool _isBusy = false;
 
   Future<void> _performAction(
@@ -39,19 +34,14 @@ class _GroupDetailsScreenState
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(successMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(successMessage)));
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            GroupService.errorMessage(error),
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(GroupService.errorMessage(error))));
     } finally {
       if (mounted) {
         setState(() {
@@ -105,7 +95,8 @@ class _GroupDetailsScreenState
   Future<void> _leaveGroup() async {
     final confirmed = await _confirm(
       title: 'Leave Group',
-      message: 'Are you sure you want to leave '
+      message:
+          'Are you sure you want to leave '
           'this study group?',
       buttonText: 'Leave',
     );
@@ -120,10 +111,7 @@ class _GroupDetailsScreenState
     );
   }
 
-  Future<void> _removeMember(
-    String memberId,
-    String memberName,
-  ) async {
+  Future<void> _removeMember(String memberId, String memberName) async {
     final confirmed = await _confirm(
       title: 'Remove Member',
       message: 'Remove $memberName from this group?',
@@ -135,25 +123,17 @@ class _GroupDetailsScreenState
     final service = ref.read(groupServiceProvider);
 
     await _performAction(
-      () => service.removeMember(
-        groupId: widget.groupId,
-        memberId: memberId,
-      ),
+      () => service.removeMember(groupId: widget.groupId, memberId: memberId),
       'Member removed successfully.',
     );
   }
 
-  Widget _buildMembers(
-    StudyGroup group,
-    String userId,
-  ) {
+  Widget _buildMembers(StudyGroup group, String userId) {
     final isOwner = group.isOwner(userId);
 
     final memberIds = [
       group.ownerId,
-      ...group.memberIds.where(
-        (id) => id != group.ownerId,
-      ),
+      ...group.memberIds.where((id) => id != group.ownerId),
     ];
 
     return Column(
@@ -161,18 +141,13 @@ class _GroupDetailsScreenState
       children: [
         Text(
           'Members (${group.memberCount})',
-          style: const TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         ...memberIds.map((memberId) {
-          final name =
-              group.memberNames[memberId] ?? 'Student';
+          final name = group.memberNames[memberId] ?? 'Student';
 
-          final memberIsOwner =
-              memberId == group.ownerId;
+          final memberIsOwner = memberId == group.ownerId;
 
           final isCurrentUser = memberId == userId;
 
@@ -181,37 +156,28 @@ class _GroupDetailsScreenState
             child: ListTile(
               leading: CircleAvatar(
                 child: Text(
-                  name.isEmpty
-                      ? '?'
-                      : name.characters.first.toUpperCase(),
+                  name.isEmpty ? '?' : name.characters.first.toUpperCase(),
                 ),
               ),
-              title: Text(
-                isCurrentUser ? '$name (You)' : name,
-              ),
-              subtitle: Text(
-                memberIsOwner ? 'Group Owner' : 'Member',
-              ),
+              title: Text(isCurrentUser ? '$name (You)' : name),
+              subtitle: Text(memberIsOwner ? 'Group Owner' : 'Member'),
               trailing: memberIsOwner
                   ? const Icon(
                       Icons.verified_user_outlined,
                       color: Color(0xFF2563EB),
                     )
                   : isOwner
-                      ? IconButton(
-                          tooltip: 'Remove $name',
-                          onPressed: _isBusy
-                              ? null
-                              : () => _removeMember(
-                                    memberId,
-                                    name,
-                                  ),
-                          icon: const Icon(
-                            Icons.person_remove_outlined,
-                            color: Colors.red,
-                          ),
-                        )
-                      : null,
+                  ? IconButton(
+                      tooltip: 'Remove $name',
+                      onPressed: _isBusy
+                          ? null
+                          : () => _removeMember(memberId, name),
+                      icon: const Icon(
+                        Icons.person_remove_outlined,
+                        color: Colors.red,
+                      ),
+                    )
+                  : null,
             ),
           );
         }),
@@ -219,17 +185,14 @@ class _GroupDetailsScreenState
     );
   }
 
-  Widget _buildDetails(
-    StudyGroup group,
-    String userId,
-  ) {
+  Widget _buildDetails(StudyGroup group, String userId) {
     final isMember = group.isMember(userId);
     final isOwner = group.isOwner(userId);
 
-    final profile =
-        ref.watch(userProfileProvider).asData?.value;
+    final profile = ref.watch(userProfileProvider).asData?.value;
 
-    final hasCourse = profile?.courses
+    final hasCourse =
+        profile?.courses
             .map(GroupService.normalizeCourse)
             .contains(group.courseCode) ??
         false;
@@ -248,11 +211,7 @@ class _GroupDetailsScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.groups,
-                  color: Colors.white,
-                  size: 44,
-                ),
+                const Icon(Icons.groups, color: Colors.white, size: 44),
                 const SizedBox(height: 16),
                 Text(
                   group.name,
@@ -273,9 +232,7 @@ class _GroupDetailsScreenState
                 const SizedBox(height: 12),
                 Text(
                   'Created by ${group.ownerName}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                  ),
+                  style: const TextStyle(color: Colors.white),
                 ),
               ],
             ),
@@ -283,10 +240,7 @@ class _GroupDetailsScreenState
           const SizedBox(height: 24),
           const Text(
             'About This Group',
-            style: TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(group.description),
@@ -296,8 +250,7 @@ class _GroupDetailsScreenState
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
@@ -307,15 +260,11 @@ class _GroupDetailsScreenState
                         child: Text(
                           '${group.memberCount} / '
                           '${group.maxMembers} members',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
                       Text(
-                        group.isFull
-                            ? 'Full'
-                            : '${group.availableSlots} open',
+                        group.isFull ? 'Full' : '${group.availableSlots} open',
                         style: TextStyle(
                           color: group.isFull
                               ? Colors.red
@@ -337,16 +286,12 @@ class _GroupDetailsScreenState
           const SizedBox(height: 16),
 
           if (_isBusy)
-            const Center(
-              child: CircularProgressIndicator(),
-            )
+            const Center(child: CircularProgressIndicator())
           else if (isOwner)
             const ListTile(
               leading: Icon(Icons.admin_panel_settings),
               title: Text('You own this group'),
-              subtitle: Text(
-                'You can manage group membership.',
-              ),
+              subtitle: Text('You can manage group membership.'),
             )
           else if (isMember)
             OutlinedButton.icon(
@@ -356,16 +301,14 @@ class _GroupDetailsScreenState
             )
           else
             FilledButton.icon(
-              onPressed: group.canJoin(userId) && hasCourse
-                  ? _joinGroup
-                  : null,
+              onPressed: group.canJoin(userId) && hasCourse ? _joinGroup : null,
               icon: const Icon(Icons.group_add),
               label: Text(
                 group.isFull
                     ? 'Group Full'
                     : !hasCourse
-                        ? 'Add Course to Profile First'
-                        : 'Join Group',
+                    ? 'Add Course to Profile First'
+                    : 'Join Group',
               ),
             ),
 
@@ -388,16 +331,23 @@ class _GroupDetailsScreenState
 
           if (isMember) ...[
             const SizedBox(height: 20),
-            const Card(
+            Card(
               elevation: 0,
               child: ListTile(
-                leading: Icon(Icons.chat_bubble_outline),
-                title: Text('Group Chat'),
-                subtitle: Text(
-                  'Messaging will be available '
-                  'in the next implementation phase.',
+                leading: const Icon(Icons.chat_bubble_outline),
+                title: const Text('Group Chat'),
+                subtitle: const Text(
+                  'Send messages and collaborate '
+                  'with your study group.',
                 ),
-                trailing: Icon(Icons.lock_outline),
+                trailing: const Icon(Icons.arrow_forward_ios),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => GroupChatScreen(groupId: group.id),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -410,25 +360,16 @@ class _GroupDetailsScreenState
 
   @override
   Widget build(BuildContext context) {
-    final groupState = ref.watch(
-      studyGroupProvider(widget.groupId),
-    );
+    final groupState = ref.watch(studyGroupProvider(widget.groupId));
 
-    final user =
-        ref.watch(authStateProvider).asData?.value;
+    final user = ref.watch(authStateProvider).asData?.value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Group Details'),
-      ),
+      appBar: AppBar(title: const Text('Group Details')),
       body: user == null
-          ? const Center(
-              child: Text('Please sign in.'),
-            )
+          ? const Center(child: Text('Please sign in.'))
           : groupState.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(),
-              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, stackTrace) => Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -442,11 +383,7 @@ class _GroupDetailsScreenState
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: () {
-                          ref.invalidate(
-                            studyGroupProvider(
-                              widget.groupId,
-                            ),
-                          );
+                          ref.invalidate(studyGroupProvider(widget.groupId));
                         },
                         child: const Text('Retry'),
                       ),
@@ -457,9 +394,7 @@ class _GroupDetailsScreenState
               data: (group) {
                 if (group == null) {
                   return const Center(
-                    child: Text(
-                      'This group is no longer available.',
-                    ),
+                    child: Text('This group is no longer available.'),
                   );
                 }
 

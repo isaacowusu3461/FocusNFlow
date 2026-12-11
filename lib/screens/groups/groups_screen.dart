@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,12 +13,10 @@ class GroupsScreen extends ConsumerStatefulWidget {
   const GroupsScreen({super.key});
 
   @override
-  ConsumerState<GroupsScreen> createState() =>
-      _GroupsScreenState();
+  ConsumerState<GroupsScreen> createState() => _GroupsScreenState();
 }
 
-class _GroupsScreenState
-    extends ConsumerState<GroupsScreen> {
+class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   final _searchController = TextEditingController();
 
   String _search = '';
@@ -45,64 +42,49 @@ class _GroupsScreenState
 
   void _openGroup(String groupId) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => GroupDetailsScreen(
-          groupId: groupId,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => GroupDetailsScreen(groupId: groupId)),
     );
   }
 
   Future<void> _createGroup(AppUser user) async {
     if (user.courses.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Add a course to your profile first.',
-          ),
-        ),
+        const SnackBar(content: Text('Add a course to your profile first.')),
       );
 
       return;
     }
 
     final groupId = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => CreateGroupScreen(user: user),
-      ),
+      MaterialPageRoute(builder: (_) => CreateGroupScreen(user: user)),
     );
 
     if (!mounted || groupId == null) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Study group created successfully'),
-      ),
+      const SnackBar(content: Text('Study group created successfully')),
     );
 
     _openGroup(groupId);
   }
 
-  Widget _groupCard(
-    StudyGroup group,
-    String userId,
-  ) {
+  Widget _groupCard(StudyGroup group, String userId) {
     final isMember = group.isMember(userId);
     final isOwner = group.isOwner(userId);
 
     final status = isOwner
         ? 'Owner'
         : isMember
-            ? 'Joined'
-            : group.isFull
-                ? 'Full'
-                : 'Open';
+        ? 'Joined'
+        : group.isFull
+        ? 'Full'
+        : 'Open';
 
     final color = isMember
         ? const Color(0xFF2563EB)
         : group.isFull
-            ? const Color(0xFFDC2626)
-            : const Color(0xFF15803D);
+        ? const Color(0xFFDC2626)
+        : const Color(0xFF15803D);
 
     return Card(
       elevation: 0,
@@ -111,28 +93,23 @@ class _GroupsScreenState
       margin: const EdgeInsets.only(bottom: 14),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(
-          color: Color(0xFFE2E8F0),
-        ),
+        side: const BorderSide(color: Color(0xFFE2E8F0)),
       ),
       child: InkWell(
         onTap: () => _openGroup(group.id),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEDE9FE),
-                      borderRadius:
-                          BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.groups_outlined,
@@ -143,8 +120,7 @@ class _GroupsScreenState
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           group.name,
@@ -156,9 +132,7 @@ class _GroupsScreenState
                         const SizedBox(height: 4),
                         Text(
                           group.courseCode,
-                          style: const TextStyle(
-                            color: Color(0xFF64748B),
-                          ),
+                          style: const TextStyle(color: Color(0xFF64748B)),
                         ),
                       ],
                     ),
@@ -171,8 +145,7 @@ class _GroupsScreenState
                     ),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.10),
-                      borderRadius:
-                          BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       status,
@@ -194,18 +167,12 @@ class _GroupsScreenState
               const SizedBox(height: 14),
               Text(
                 'Created by ${group.ownerName}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF64748B),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(
-                    Icons.people_outline,
-                    size: 20,
-                  ),
+                  const Icon(Icons.people_outline, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -215,10 +182,7 @@ class _GroupsScreenState
                   ),
                   Text(
                     '${group.availableSlots} open',
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(color: color, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -255,26 +219,19 @@ class _GroupsScreenState
 
     if (user == null) {
       return const Center(
-        child: Text(
-          'Complete your profile to access study groups.',
-        ),
+        child: Text('Complete your profile to access study groups.'),
       );
     }
 
     return groupsState.when(
-      loading: () => const Center(
-        child: CircularProgressIndicator(),
-      ),
+      loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stackTrace) => Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.cloud_off_outlined,
-                size: 48,
-              ),
+              const Icon(Icons.cloud_off_outlined, size: 48),
               const SizedBox(height: 16),
               Text(
                 GroupService.errorMessage(error),
@@ -295,13 +252,11 @@ class _GroupsScreenState
         final courses = {
           ...user.courses,
           ...groups.map((group) => group.courseCode),
-        }.toList()
-          ..sort();
+        }.toList()..sort();
 
-        final selectedCourse =
-            courses.contains(_selectedCourse)
-                ? _selectedCourse
-                : '';
+        final selectedCourse = courses.contains(_selectedCourse)
+            ? _selectedCourse
+            : '';
 
         final filteredGroups = GroupService.filterGroups(
           groups,
@@ -320,15 +275,11 @@ class _GroupsScreenState
           key: const PageStorageKey('groups_scroll'),
           padding: const EdgeInsets.all(20),
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
                 'Find Your Study Community',
-                style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               const Text(
@@ -401,15 +352,9 @@ class _GroupsScreenState
                   labelText: 'Filter by Course',
                 ),
                 items: [
-                  const DropdownMenuItem(
-                    value: '',
-                    child: Text('All Courses'),
-                  ),
+                  const DropdownMenuItem(value: '', child: Text('All Courses')),
                   ...courses.map((course) {
-                    return DropdownMenuItem(
-                      value: course,
-                      child: Text(course),
-                    );
+                    return DropdownMenuItem(value: course, child: Text(course));
                   }),
                 ],
                 onChanged: (value) {
@@ -421,12 +366,8 @@ class _GroupsScreenState
               if (!_myGroupsOnly)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'Available Groups Only',
-                  ),
-                  subtitle: const Text(
-                    'Groups with open membership slots',
-                  ),
+                  title: const Text('Available Groups Only'),
+                  subtitle: const Text('Groups with open membership slots'),
                   value: _availableOnly,
                   onChanged: (value) {
                     setState(() {
@@ -440,9 +381,7 @@ class _GroupsScreenState
                   Expanded(
                     child: Text(
                       '${filteredGroups.length} groups found',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                   TextButton(
