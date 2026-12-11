@@ -1,0 +1,32 @@
+{
+  "name": "functions",
+  "description": "FocusNFlow Firebase Cloud Functions",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test test/*.test.js",
+    "test:rules": "node --test integration/notification_rules.test.js",
+    "test:triggers": "node --test integration/notification_triggers.test.js",
+    "test:integration": "node --test --test-concurrency=1 integration/*.test.js",
+    "serve": "firebase emulators:start --only functions,firestore,storage,auth",
+    "shell": "firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "engines": {
+    "node": "24"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^13.6.0",
+    "firebase-functions": "^7.0.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0",
+    "eslint": "^8.15.0",
+    "eslint-config-google": "^0.14.0",
+    "firebase-functions-test": "^3.4.1"
+  },
+  "private": true
+}

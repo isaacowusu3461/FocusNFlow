@@ -86,6 +86,19 @@ service cloud.firestore {
           ]);
 
       allow delete: if false;
+
+      // Commit 12: Server-generated notifications.
+      match /notifications/{notificationId} {
+        allow get, list: if isOwner(userId);
+        allow create, delete: if false;
+        allow update: if isOwner(userId)
+          && resource.data.recipientId == userId
+          && resource.data.isRead == false
+          && request.resource.data.isRead == true
+          && request.resource.data.readAt == request.time
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['isRead', 'readAt']);
+      }
     }
 
     match /study_rooms/{roomId} {
