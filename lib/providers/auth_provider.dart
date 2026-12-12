@@ -3,9 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/app_user.dart';
 import '../services/auth_service.dart';
+import 'notification_lifecycle_provider.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) {
-  return AuthService();
+  return AuthService(
+    beforeLogout: () async {
+      await ref.read(notificationLifecycleServiceProvider).prepareForLogout();
+    },
+    afterLogout: () {
+      ref.read(notificationLifecycleServiceProvider).clearSession();
+    },
+    onLogoutFailed: () {
+      ref.read(notificationLifecycleServiceProvider).cancelLogout();
+    },
+  );
 });
 
 // Listen for login and logout events.

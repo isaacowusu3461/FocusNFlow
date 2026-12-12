@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/feature_placeholder.dart';
+import '../../widgets/notification_badge.dart';
 import '../calendar/calendar_screen.dart';
 import '../groups/groups_screen.dart';
+import '../notifications/notifications_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rooms/rooms_screen.dart';
 import '../timer/focus_timer_screen.dart';
@@ -168,39 +171,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
+  // Open the notification center instead of the old placeholder.
   void _showNotifications() {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) {
-        return const SafeArea(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.notifications_none, size: 48),
-                SizedBox(height: 16),
-                Text(
-                  'Notifications',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Notifications will be available '
-                  'after notification integration.',
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 16),
-              ],
-            ),
-          ),
-        );
-      },
+    if (_isLoggingOut) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
     );
   }
 
   Widget _buildApplication(AppUser user) {
+    // Listen for unread notifications so the badge updates
+    // automatically whenever a notification is received or read.
+    final unreadCount =
+        ref.watch(unreadNotificationCountProvider).asData?.value ?? 0;
+
     final pages = [
       HomeScreen(user: user, onNavigate: _navigate),
 
@@ -233,10 +218,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
-          IconButton(
-            tooltip: 'Notifications',
+          // Display the current unread notification count.
+          NotificationBadge(
+            unreadCount: unreadCount,
             onPressed: _showNotifications,
-            icon: const Icon(Icons.notifications_outlined),
           ),
           IconButton(
             tooltip: 'My Profile',

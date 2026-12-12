@@ -1,8 +1,5 @@
-const {
-  initializeApp,
-} = require("firebase-admin/app");
+const {initializeApp} = require("firebase-admin/app");
 
-// Initialize Firebase Admin once for all Cloud Functions.
 initializeApp();
 
 const {
@@ -18,10 +15,14 @@ const {
   onStudyResourceUploaded,
 } = require("./src/triggers/resource_triggers");
 
-exports.onStudySessionCreated = onStudySessionCreated;
+const {
+  onNotificationCreated,
+} = require("./src/triggers/notification_triggers");
 
-exports.onStudySessionUpdated = onStudySessionUpdated;
-
-exports.onGroupMessageCreated = onGroupMessageCreated;
-
-exports.onStudyResourceUploaded = onStudyResourceUploaded;
+module.exports = {
+  onStudySessionCreated,
+  onStudySessionUpdated,
+  onGroupMessageCreated,
+  onStudyResourceUploaded,
+  onNotificationCreated,
+};

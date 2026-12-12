@@ -9,11 +9,20 @@ class AuthService {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
 
+  final Future<void> Function()? beforeLogout;
+  final VoidCallback? afterLogout;
+  final VoidCallback? onLogoutFailed;
+
   static Future<void>? _googleInitialization;
 
-  AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
-    : _auth = auth ?? FirebaseAuth.instance,
-      _firestore = firestore ?? FirebaseFirestore.instance;
+  AuthService({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+    this.beforeLogout,
+    this.afterLogout,
+    this.onLogoutFailed,
+  }) : _auth = auth ?? FirebaseAuth.instance,
+       _firestore = firestore ?? FirebaseFirestore.instance;
 
   User? get currentUser => _auth.currentUser;
 
@@ -183,12 +192,36 @@ class AuthService {
         ) ??
         false;
 
-    // Always terminate the Firebase session first.
-    await _auth.signOut();
+    try {
+      // Remove the device registration while the user
+      // still has permission to update Firestore.
+      if (user != null) {
+        try {
+          await beforeLogout?.call();
+        } catch (_) {
+          throw FirebaseAuthException(code: 'notification-cleanup-failed');
+        }
+      }
+
+      // Do not sign out a different account if the
+      // authentication session changed during cleanup.
+      if (_auth.currentUser?.uid != user?.uid) {
+        throw FirebaseAuthException(code: 'authentication-session-changed');
+      }
+
+      await _auth.signOut();
+    } catch (_) {
+      onLogoutFailed?.call();
+
+      rethrow;
+    }
+
+    afterLogout?.call();
 
     if (!kIsWeb && usesGoogle) {
       try {
         await _initializeGoogleSignIn();
+
         await GoogleSignIn.instance.signOut();
       } catch (error) {
         // Firebase logout has already succeeded.
@@ -274,6 +307,14 @@ class AuthService {
 
         case 'popup-blocked':
           return 'Allow pop-ups in your browser and try again.';
+
+        case 'notification-cleanup-failed':
+          return 'Unable to securely unregister this device. '
+              'Check your internet connection and try signing out again.';
+
+        case 'authentication-session-changed':
+          return 'Your authentication session has changed. '
+              'Please try again.';
 
         default:
           return 'Authentication failed. Please try again.';

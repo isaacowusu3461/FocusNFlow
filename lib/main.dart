@@ -1,9 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'firebase_options.dart';
 import 'screens/auth/auth_gate.dart';
+import 'widgets/notification_lifecycle.dart';
+
+// Handles FCM messages received while the app is in the background.
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // Background messages run separately from the main application.
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Avoid logging private notification content.
+  debugPrint('Background FCM message received.');
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,15 +23,26 @@ Future<void> main() async {
   // Initialize Firebase before starting the app.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  // Register the background notification handler.
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
   runApp(const ProviderScope(child: FocusNFlowApp()));
 }
 
-class FocusNFlowApp extends StatelessWidget {
+class FocusNFlowApp extends StatefulWidget {
   const FocusNFlowApp({super.key});
+
+  @override
+  State<FocusNFlowApp> createState() => _FocusNFlowAppState();
+}
+
+class _FocusNFlowAppState extends State<FocusNFlowApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'FocusNFlow',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -48,6 +71,12 @@ class FocusNFlowApp extends StatelessWidget {
           ),
         ),
       ),
+      builder: (context, child) {
+        return NotificationLifecycle(
+          navigatorKey: _navigatorKey,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const AuthGate(),
     );
   }

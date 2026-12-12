@@ -11,51 +11,40 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function currentProfile() {
-      return get(
-        /databases/$(database)/documents/users/$(request.auth.uid)
-      ).data;
-    }
-
-    function hasCourse(courseCode) {
-      return isSignedIn()
-        && courseCode in currentProfile().courses;
-    }
-
-    function validProfile(data) {
-      return data.keys().hasAll([
-        'uid',
-        'displayName',
-        'email',
-        'photoUrl',
-        'courses',
-        'preferences',
-        'createdAt',
-        'updatedAt'
-      ])
-      && data.keys().hasOnly([
-        'uid',
-        'displayName',
-        'email',
-        'photoUrl',
-        'courses',
-        'preferences',
-        'createdAt',
-        'updatedAt'
-      ])
-      && data.uid is string
-      && data.displayName is string
-      && data.displayName.size() >= 2
-      && data.displayName.size() <= 80
-      && data.email is string
-      && data.photoUrl is string
-      && data.courses is list
-      && data.preferences is map
-      && data.createdAt is timestamp
-      && data.updatedAt is timestamp;
-    }
-
     match /users/{userId} {
+
+      function validProfile(data) {
+        return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'photoUrl',
+          'courses',
+          'preferences',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoUrl',
+          'courses',
+          'preferences',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.displayName is string
+        && data.displayName.size() >= 2
+        && data.displayName.size() <= 80
+        && data.email is string
+        && data.photoUrl is string
+        && data.courses is list
+        && data.preferences is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+      }
 
       allow get: if isOwner(userId);
 
@@ -87,18 +76,6 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // Commit 12: Server-generated notifications.
-      match /notifications/{notificationId} {
-        allow get, list: if isOwner(userId);
-        allow create, delete: if false;
-        allow update: if isOwner(userId)
-          && resource.data.recipientId == userId
-          && resource.data.isRead == false
-          && request.resource.data.isRead == true
-          && request.resource.data.readAt == request.time
-          && request.resource.data.diff(resource.data)
-            .affectedKeys().hasOnly(['isRead', 'readAt']);
-      }
     }
 
     match /study_rooms/{roomId} {
@@ -109,6 +86,17 @@ service cloud.firestore {
     }
 
     match /study_groups/{groupId} {
+
+      function currentProfile() {
+        return get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data;
+      }
+
+      function hasCourse(courseCode) {
+        return isSignedIn()
+          && courseCode in currentProfile().courses;
+      }
 
       function validGroup(data) {
         return data.keys().hasAll([
@@ -278,558 +266,610 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // Commit 8: Group messaging security rules.
-      match /messages/{messageId} {
+    }
 
-        function parentGroup() {
-          return get(
-            /databases/$(database)/documents/study_groups/$(groupId)
-          ).data;
-        }
+    // Firebase Cloud Messaging device registration.
+    match /users/{userId}/device_tokens/{deviceToken} {
 
-        // Only current group members can access messages.
-        function isGroupMember() {
-          return isSignedIn()
-            && request.auth.uid in parentGroup().memberIds;
-        }
+      function validDeviceToken() {
+        let data = request.resource.data;
 
-        function isGroupOwner() {
-          return isGroupMember()
-            && request.auth.uid == parentGroup().ownerId;
-        }
-
-        // Validate the message structure and field types.
-        function validMessage(data) {
-          return data.keys().hasAll([
-            'senderId',
-            'senderName',
-            'text',
-            'createdAt',
-            'clientCreatedAt',
-            'isDeleted',
-            'deletedAt',
-            'deletedBy'
+        return data.keys().hasAll([
+            'token',
+            'platform',
+            'enabled',
+            'updatedAt'
           ])
           && data.keys().hasOnly([
-            'senderId',
-            'senderName',
-            'text',
-            'createdAt',
-            'clientCreatedAt',
-            'isDeleted',
-            'deletedAt',
-            'deletedBy'
+            'token',
+            'platform',
+            'enabled',
+            'updatedAt'
           ])
-          && data.senderId is string
-          && data.senderName is string
-          && data.senderName.size() >= 2
-          && data.senderName.size() <= 80
-          && data.text is string
-          && data.text.size() <= 1000
-          && data.createdAt is timestamp
-          && data.clientCreatedAt is timestamp
-          && data.isDeleted is bool
-          && (
-            (
-              data.isDeleted == false
-              && data.deletedAt == null
-              && data.deletedBy == null
-            )
-            ||
-            (
-              data.isDeleted == true
-              && data.text == ''
-              && data.deletedAt is timestamp
-              && data.deletedBy is string
-            )
-          );
-        }
-
-        // Non-members cannot read or query group messages.
-        allow get, list: if isGroupMember();
-
-        // Members can send messages using their own identity.
-        allow create: if isGroupMember()
-          && validMessage(request.resource.data)
-          && request.resource.data.senderId
-            == request.auth.uid
-          && request.resource.data.senderName
-            == parentGroup().memberNames[request.auth.uid]
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.matches(
-            '(?s).*[^\\s].*'
-          )
-          && request.resource.data.createdAt == request.time
-          && request.resource.data.isDeleted == false
-          && request.resource.data.deletedAt == null
-          && request.resource.data.deletedBy == null;
-
-        // Senders can delete their own messages.
-        // Group owners can also moderate other messages.
-        allow update: if isGroupMember()
-          && (
-            resource.data.senderId == request.auth.uid
-            || isGroupOwner()
-          )
-          && validMessage(request.resource.data)
-          && resource.data.isDeleted == false
-          && request.resource.data.isDeleted == true
-          && request.resource.data.text == ''
-          && request.resource.data.deletedAt == request.time
-          && request.resource.data.deletedBy
-            == request.auth.uid
-          && request.resource.data.diff(resource.data)
-            .affectedKeys().hasOnly([
-              'text',
-              'isDeleted',
-              'deletedAt',
-              'deletedBy'
-            ]);
-
-        // Keep deleted message placeholders in the conversation.
-        // Direct document deletion is not allowed.
-        allow delete: if false;
+          && data.token is string
+          && data.token == deviceToken
+          && data.token.size() > 0
+          && data.token.size() <= 1024
+          && data.platform == 'android'
+          && data.enabled is bool
+          && data.updatedAt == request.time;
       }
 
-      // Commit 9: Study session coordination.
-      match /sessions/{sessionId} {
+      // Users can only access their own device tokens.
+      allow get, list: if isOwner(userId);
 
-        function sessionGroup() {
-          return get(
-            /databases/$(database)/documents/study_groups/$(groupId)
-          ).data;
-        }
+      // Users can register and refresh their own devices.
+      allow create, update: if isOwner(userId)
+        && validDeviceToken();
 
-        function isSessionMember() {
-          return isSignedIn()
-            && request.auth.uid in sessionGroup().memberIds;
-        }
+      // Users can remove their devices when signing out.
+      allow delete: if isOwner(userId);
+    }
 
-        function isSessionOrganizer() {
-          return isSessionMember()
-            && resource.data.organizerId == request.auth.uid;
-        }
+    // Server-generated notifications.
+    match /users/{userId}/notifications/{notificationId} {
+      allow get, list: if isOwner(userId);
+      allow create, delete: if false;
+      allow update: if isOwner(userId)
+        && resource.data.recipientId == userId
+        && resource.data.isRead == false
+        && request.resource.data.isRead == true
+        && request.resource.data.readAt == request.time
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['isRead', 'readAt']);
+    }
 
-        function isSessionGroupOwner() {
-          return isSessionMember()
-            && sessionGroup().ownerId == request.auth.uid;
-        }
+    // Group messaging security rules.
+    match /study_groups/{groupId}/messages/{messageId} {
 
-        // Validate the session document structure.
-        function validSession(data) {
-          return data.keys().hasAll([
-            'groupId',
-            'title',
-            'description',
-            'location',
-            'organizerId',
-            'organizerName',
-            'startAt',
-            'endAt',
-            'responses',
-            'status',
-            'revision',
-            'createdAt',
-            'updatedAt'
-          ])
-          && data.keys().hasOnly([
-            'groupId',
-            'title',
-            'description',
-            'location',
-            'organizerId',
-            'organizerName',
-            'startAt',
-            'endAt',
-            'responses',
-            'status',
-            'revision',
-            'createdAt',
-            'updatedAt'
-          ])
-          && data.groupId == groupId
-          && data.title is string
-          && data.title.size() >= 3
-          && data.title.size() <= 80
-          && data.title.matches('(?s).*[^\\s].*')
-          && data.description is string
-          && data.description.size() <= 500
-          && data.location is string
-          && data.location.size() >= 2
-          && data.location.size() <= 120
-          && data.location.matches('(?s).*[^\\s].*')
-          && data.organizerId is string
-          && data.organizerName is string
-          && data.organizerName.size() >= 2
-          && data.organizerName.size() <= 80
-          && data.startAt is timestamp
-          && data.endAt is timestamp
-          && data.endAt > data.startAt
-          && data.endAt - data.startAt >= duration.value(15, 'm')
-          && data.endAt - data.startAt <= duration.value(8, 'h')
-          && data.responses is map
+      function parentGroup() {
+        return get(
+          /databases/$(database)/documents/study_groups/$(groupId)
+        ).data;
+      }
+
+      // Only current group members can access messages.
+      function isGroupMember() {
+        return isSignedIn()
+          && request.auth.uid in parentGroup().memberIds;
+      }
+
+      function isGroupOwner() {
+        return isGroupMember()
+          && request.auth.uid == parentGroup().ownerId;
+      }
+
+      // Validate the message structure and field types.
+      function validMessage(data) {
+        return data.keys().hasAll([
+          'senderId',
+          'senderName',
+          'text',
+          'createdAt',
+          'clientCreatedAt',
+          'isDeleted',
+          'deletedAt',
+          'deletedBy'
+        ])
+        && data.keys().hasOnly([
+          'senderId',
+          'senderName',
+          'text',
+          'createdAt',
+          'clientCreatedAt',
+          'isDeleted',
+          'deletedAt',
+          'deletedBy'
+        ])
+        && data.senderId is string
+        && data.senderName is string
+        && data.senderName.size() >= 2
+        && data.senderName.size() <= 80
+        && data.text is string
+        && data.text.size() <= 1000
+        && data.createdAt is timestamp
+        && data.clientCreatedAt is timestamp
+        && data.isDeleted is bool
+        && (
+          (
+            data.isDeleted == false
+            && data.deletedAt == null
+            && data.deletedBy == null
+          )
+          ||
+          (
+            data.isDeleted == true
+            && data.text == ''
+            && data.deletedAt is timestamp
+            && data.deletedBy is string
+          )
+        );
+      }
+
+      // Non-members cannot read or query group messages.
+      allow get, list: if isGroupMember();
+
+      // Members can send messages using their own identity.
+      allow create: if isGroupMember()
+        && validMessage(request.resource.data)
+        && request.resource.data.senderId
+          == request.auth.uid
+        && request.resource.data.senderName
+          == parentGroup().memberNames[request.auth.uid]
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.matches(
+          '(?s).*[^\\s].*'
+        )
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.isDeleted == false
+        && request.resource.data.deletedAt == null
+        && request.resource.data.deletedBy == null;
+
+      // Senders can delete their own messages.
+      // Group owners can also moderate other messages.
+      allow update: if isGroupMember()
+        && (
+          resource.data.senderId == request.auth.uid
+          || isGroupOwner()
+        )
+        && validMessage(request.resource.data)
+        && resource.data.isDeleted == false
+        && request.resource.data.isDeleted == true
+        && request.resource.data.text == ''
+        && request.resource.data.deletedAt == request.time
+        && request.resource.data.deletedBy
+          == request.auth.uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'text',
+            'isDeleted',
+            'deletedAt',
+            'deletedBy'
+          ]);
+
+      // Keep deleted message placeholders in the conversation.
+      // Direct document deletion is not allowed.
+      allow delete: if false;
+    }
+
+    // Study session coordination.
+    match /study_groups/{groupId}/sessions/{sessionId} {
+
+      function sessionGroup() {
+        return get(
+          /databases/$(database)/documents/study_groups/$(groupId)
+        ).data;
+      }
+
+      function isSessionMember() {
+        return isSignedIn()
+          && request.auth.uid in sessionGroup().memberIds;
+      }
+
+      function isSessionOrganizer() {
+        return isSessionMember()
+          && resource.data.organizerId == request.auth.uid;
+      }
+
+      function isSessionGroupOwner() {
+        return isSessionMember()
+          && sessionGroup().ownerId == request.auth.uid;
+      }
+
+      // Validate the session document structure.
+      function validSession(data) {
+        return data.keys().hasAll([
+          'groupId',
+          'title',
+          'description',
+          'location',
+          'organizerId',
+          'organizerName',
+          'startAt',
+          'endAt',
+          'responses',
+          'status',
+          'revision',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'groupId',
+          'title',
+          'description',
+          'location',
+          'organizerId',
+          'organizerName',
+          'startAt',
+          'endAt',
+          'responses',
+          'status',
+          'revision',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.groupId == groupId
+        && data.title is string
+        && data.title.size() >= 3
+        && data.title.size() <= 80
+        && data.title.matches('(?s).*[^\\s].*')
+        && data.description is string
+        && data.description.size() <= 500
+        && data.location is string
+        && data.location.size() >= 2
+        && data.location.size() <= 120
+        && data.location.matches('(?s).*[^\\s].*')
+        && data.organizerId is string
+        && data.organizerName is string
+        && data.organizerName.size() >= 2
+        && data.organizerName.size() <= 80
+        && data.startAt is timestamp
+        && data.endAt is timestamp
+        && data.endAt > data.startAt
+        && data.endAt - data.startAt >= duration.value(15, 'm')
+        && data.endAt - data.startAt <= duration.value(8, 'h')
+        && data.responses is map
+        && data.responses.values().hasOnly([
+          'accepted',
+          'declined',
+          'pending'
+        ])
+        && data.responses[data.organizerId] == 'accepted'
+        && data.status in ['active', 'cancelled']
+        && data.revision is int
+        && data.revision >= 1
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+      }
+
+      // The organizer starts as accepted.
+      // Every other current member starts as pending.
+      function validInitialResponses(data) {
+        return data.responses.keys().toSet()
+            == sessionGroup().memberIds.toSet()
+          && data.responses[data.organizerId] == 'accepted'
           && data.responses.values().hasOnly([
             'accepted',
-            'declined',
             'pending'
           ])
-          && data.responses[data.organizerId] == 'accepted'
-          && data.status in ['active', 'cancelled']
-          && data.revision is int
-          && data.revision >= 1
-          && data.createdAt is timestamp
-          && data.updatedAt is timestamp;
-        }
-
-        // The organizer starts as accepted.
-        // Every other current member starts as pending.
-        function validInitialResponses(data) {
-          return data.responses.keys().toSet()
-              == sessionGroup().memberIds.toSet()
-            && data.responses[data.organizerId] == 'accepted'
-            && data.responses.values().hasOnly([
-              'accepted',
-              'pending'
-            ])
-            && data.responses.values()
-              .removeAll(['pending']).size() == 1;
-        }
-
-        function sessionIsOpen() {
-          return resource.data.status == 'active'
-            && resource.data.startAt > request.time;
-        }
-
-        // Members may change only their own response.
-        function validResponseUpdate() {
-          return sessionIsOpen()
-            && request.auth.uid != resource.data.organizerId
-            && request.resource.data.diff(resource.data)
-              .affectedKeys().hasOnly([
-                'responses',
-                'updatedAt'
-              ])
-            && request.resource.data.responses
-              .diff(resource.data.responses)
-              .affectedKeys().hasOnly([
-                request.auth.uid
-              ])
-            && request.resource.data.responses[
-              request.auth.uid
-            ] in ['accepted', 'declined'];
-        }
-
-        // Revising a proposal resets all member responses.
-        function validRevision() {
-          return isSessionOrganizer()
-            && sessionIsOpen()
-            && request.resource.data.startAt > request.time
-            && request.resource.data.revision
-              == resource.data.revision + 1
-            && request.resource.data.status == 'active'
-            && validInitialResponses(request.resource.data)
-            && request.resource.data.diff(resource.data)
-              .affectedKeys().hasOnly([
-                'title',
-                'description',
-                'location',
-                'startAt',
-                'endAt',
-                'responses',
-                'revision',
-                'updatedAt'
-              ]);
-        }
-
-        // The organizer or group owner can cancel a session.
-        function validCancellation() {
-          return (
-              isSessionOrganizer()
-              || isSessionGroupOwner()
-            )
-            && sessionIsOpen()
-            && request.resource.data.status == 'cancelled'
-            && request.resource.data.diff(resource.data)
-              .affectedKeys().hasOnly([
-                'status',
-                'updatedAt'
-              ]);
-        }
-
-        allow get, list: if isSessionMember();
-
-        allow create: if isSessionMember()
-          && validSession(request.resource.data)
-          && request.resource.data.organizerId
-            == request.auth.uid
-          && request.resource.data.organizerName
-            == sessionGroup().memberNames[request.auth.uid]
-          && request.resource.data.startAt > request.time
-          && request.resource.data.status == 'active'
-          && request.resource.data.revision == 1
-          && validInitialResponses(request.resource.data)
-          && request.resource.data.createdAt == request.time
-          && request.resource.data.updatedAt == request.time;
-
-        allow update: if isSessionMember()
-          && validSession(request.resource.data)
-          && request.resource.data.updatedAt == request.time
-          && (
-            validResponseUpdate()
-            || validRevision()
-            || validCancellation()
-          );
-
-        // Cancel sessions instead of deleting their history.
-        allow delete: if false;
+          && data.responses.values()
+            .removeAll(['pending']).size() == 1;
       }
 
-      // Commit 10: Shared focus timer.
-      match /focus_timers/{timerId} {
+      function sessionIsOpen() {
+        return resource.data.status == 'active'
+          && resource.data.startAt > request.time;
+      }
 
-        function timerGroup() {
-          return get(
-            /databases/$(database)/documents/study_groups/$(groupId)
-          ).data;
-        }
+      // Members may change only their own response.
+      function validResponseUpdate() {
+        return sessionIsOpen()
+          && request.auth.uid != resource.data.organizerId
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'responses',
+              'updatedAt'
+            ])
+          && request.resource.data.responses
+            .diff(resource.data.responses)
+            .affectedKeys().hasOnly([
+              request.auth.uid
+            ])
+          && request.resource.data.responses[
+            request.auth.uid
+          ] in ['accepted', 'declined'];
+      }
 
-        function timerMember() {
-          return isSignedIn()
-            && request.auth.uid in timerGroup().memberIds;
-        }
-
-        function timerController() {
-          return timerMember() && (
-            request.auth.uid == resource.data.controllerId
-            || request.auth.uid == timerGroup().ownerId
-          );
-        }
-
-        function validTimer(data) {
-          let fields = [
-            'controllerId',
-            'durationSeconds',
-            'remainingSeconds',
-            'status',
-            'startedAt',
-            'updatedAt',
-            'revision'
-          ];
-
-          return data.keys().hasAll(fields)
-            && data.keys().hasOnly(fields)
-            && data.controllerId is string
-            && data.durationSeconds is int
-            && data.durationSeconds >= 60
-            && data.durationSeconds <= 7200
-            && data.durationSeconds % 60 == 0
-            && data.remainingSeconds is int
-            && data.remainingSeconds >= 1
-            && data.remainingSeconds <= data.durationSeconds
-            && data.status in ['idle', 'running', 'paused']
-            && data.revision is int
-            && data.revision >= 1
-            && data.updatedAt == request.time
-            && (
-              (
-                data.status == 'running'
-                && data.startedAt is timestamp
-              )
-              ||
-              (
-                data.status != 'running'
-                && data.startedAt == null
-              )
-            );
-        }
-
-        function validStart(data) {
-          return data.controllerId == request.auth.uid
-            && data.status == 'running'
-            && data.remainingSeconds == data.durationSeconds
-            && data.startedAt == request.time;
-        }
-
-        function validPause(data) {
-          let elapsed = request.time - resource.data.startedAt;
-          let consumed =
-            resource.data.remainingSeconds - data.remainingSeconds;
-
-          return resource.data.status == 'running'
-            && data.status == 'paused'
-            && consumed >= 0
-            && elapsed < duration.value(
-              resource.data.remainingSeconds, 's'
-            )
-            // Allow a small tolerance for network latency and clock skew.
-            && elapsed >= duration.value(consumed - 3, 's')
-            && elapsed <= duration.value(consumed + 3, 's')
-            && data.diff(resource.data)
-              .affectedKeys().hasOnly([
-                'remainingSeconds',
-                'status',
-                'startedAt',
-                'updatedAt',
-                'revision'
-              ]);
-        }
-
-        function validResume(data) {
-          return resource.data.status == 'paused'
-            && data.status == 'running'
-            && data.startedAt == request.time
-            && data.diff(resource.data)
-              .affectedKeys().hasOnly([
-                'status',
-                'startedAt',
-                'updatedAt',
-                'revision'
-              ]);
-        }
-
-        function validReset(data) {
-          return data.status == 'idle'
-            && data.remainingSeconds
-              == resource.data.durationSeconds
-            && data.diff(resource.data)
-              .affectedKeys().hasOnly([
-                'remainingSeconds',
-                'status',
-                'startedAt',
-                'updatedAt',
-                'revision'
-              ]);
-        }
-
-        allow get: if timerId == 'current'
-          && timerMember();
-
-        allow list: if false;
-
-        allow create: if timerId == 'current'
-          && timerMember()
-          && validTimer(request.resource.data)
-          && request.resource.data.revision == 1
-          && validStart(request.resource.data);
-
-        allow update: if timerId == 'current'
-          && timerController()
-          && validTimer(request.resource.data)
+      // Revising a proposal resets all member responses.
+      function validRevision() {
+        return isSessionOrganizer()
+          && sessionIsOpen()
+          && request.resource.data.startAt > request.time
           && request.resource.data.revision
             == resource.data.revision + 1
+          && request.resource.data.status == 'active'
+          && validInitialResponses(request.resource.data)
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'title',
+              'description',
+              'location',
+              'startAt',
+              'endAt',
+              'responses',
+              'revision',
+              'updatedAt'
+            ]);
+      }
+
+      // The organizer or group owner can cancel a session.
+      function validCancellation() {
+        return (
+            isSessionOrganizer()
+            || isSessionGroupOwner()
+          )
+          && sessionIsOpen()
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'status',
+              'updatedAt'
+            ]);
+      }
+
+      allow get, list: if isSessionMember();
+
+      allow create: if isSessionMember()
+        && validSession(request.resource.data)
+        && request.resource.data.organizerId
+          == request.auth.uid
+        && request.resource.data.organizerName
+          == sessionGroup().memberNames[request.auth.uid]
+        && request.resource.data.startAt > request.time
+        && request.resource.data.status == 'active'
+        && request.resource.data.revision == 1
+        && validInitialResponses(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isSessionMember()
+        && validSession(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && (
+          validResponseUpdate()
+          || validRevision()
+          || validCancellation()
+        );
+
+      // Cancel sessions instead of deleting their history.
+      allow delete: if false;
+    }
+
+    // Shared focus timer.
+    match /study_groups/{groupId}/focus_timers/{timerId} {
+
+      function timerGroup() {
+        return get(
+          /databases/$(database)/documents/study_groups/$(groupId)
+        ).data;
+      }
+
+      function timerMember() {
+        return isSignedIn()
+          && request.auth.uid in timerGroup().memberIds;
+      }
+
+      function timerController() {
+        return timerMember() && (
+          request.auth.uid == resource.data.controllerId
+          || request.auth.uid == timerGroup().ownerId
+        );
+      }
+
+      function validTimer(data) {
+        let fields = [
+          'controllerId',
+          'durationSeconds',
+          'remainingSeconds',
+          'status',
+          'startedAt',
+          'updatedAt',
+          'revision'
+        ];
+
+        return data.keys().hasAll(fields)
+          && data.keys().hasOnly(fields)
+          && data.controllerId is string
+          && data.durationSeconds is int
+          && data.durationSeconds >= 60
+          && data.durationSeconds <= 7200
+          && data.durationSeconds % 60 == 0
+          && data.remainingSeconds is int
+          && data.remainingSeconds >= 1
+          && data.remainingSeconds <= data.durationSeconds
+          && data.status in ['idle', 'running', 'paused']
+          && data.revision is int
+          && data.revision >= 1
+          && data.updatedAt == request.time
           && (
             (
-              resource.data.status == 'idle'
-              && validStart(request.resource.data)
+              data.status == 'running'
+              && data.startedAt is timestamp
             )
             ||
             (
-              resource.data.status == 'running'
-              && validPause(request.resource.data)
+              data.status != 'running'
+              && data.startedAt == null
             )
-            || validResume(request.resource.data)
-            || validReset(request.resource.data)
           );
-
-        allow delete: if false;
       }
 
-      // Commit 11: Group study resources.
-      match /resources/{resourceId} {
+      function validStart(data) {
+        return data.controllerId == request.auth.uid
+          && data.status == 'running'
+          && data.remainingSeconds == data.durationSeconds
+          && data.startedAt == request.time;
+      }
 
-        function resourceGroup() {
-          return get(
-            /databases/$(database)/documents/study_groups/$(groupId)
-          ).data;
-        }
+      function validPause(data) {
+        let elapsed = request.time - resource.data.startedAt;
+        let consumed =
+          resource.data.remainingSeconds - data.remainingSeconds;
 
-        function isResourceMember() {
-          return isSignedIn()
-            && request.auth.uid in resourceGroup().memberIds;
-        }
+        return resource.data.status == 'running'
+          && data.status == 'paused'
+          && consumed >= 0
+          && elapsed < duration.value(
+            resource.data.remainingSeconds, 's'
+          )
+          // Allow a small tolerance for network latency and clock skew.
+          && elapsed >= duration.value(consumed - 3, 's')
+          && elapsed <= duration.value(consumed + 3, 's')
+          && data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'remainingSeconds',
+              'status',
+              'startedAt',
+              'updatedAt',
+              'revision'
+            ]);
+      }
 
-        // Make sure the file extension matches its content type.
-        function validResourceType(data) {
-          return (
-            data.contentType == 'application/pdf'
-            && data.fileName.matches('.+[.][pP][dD][fF]')
-          ) || (
-            data.contentType == 'image/png'
-            && data.fileName.matches('.+[.][pP][nN][gG]')
-          ) || (
-            data.contentType == 'image/jpeg'
-            && (
-              data.fileName.matches('.+[.][jJ][pP][gG]')
-              || data.fileName.matches('.+[.][jJ][pP][eE][gG]')
-            )
-          ) || (
-            data.contentType == 'text/plain'
-            && data.fileName.matches('.+[.][tT][xX][tT]')
-          );
-        }
+      function validResume(data) {
+        return resource.data.status == 'paused'
+          && data.status == 'running'
+          && data.startedAt == request.time
+          && data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'status',
+              'startedAt',
+              'updatedAt',
+              'revision'
+            ]);
+      }
 
-        // Validate resource metadata before allowing an upload.
-        function validResource(data) {
-          let fields = [
-            'fileName',
-            'storagePath',
-            'contentType',
-            'sizeBytes',
-            'uploaderId',
-            'uploaderName',
-            'createdAt'
-          ];
+      function validReset(data) {
+        return data.status == 'idle'
+          && data.remainingSeconds
+            == resource.data.durationSeconds
+          && data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'remainingSeconds',
+              'status',
+              'startedAt',
+              'updatedAt',
+              'revision'
+            ]);
+      }
 
-          return data.keys().hasAll(fields)
-            && data.keys().hasOnly(fields)
+      allow get: if timerId == 'current'
+        && timerMember();
 
-            && data.fileName is string
-            && data.fileName.size() > 0
-            && data.fileName.size() <= 150
-            && data.fileName.matches('^[^/\\\\]+$')
-            && !data.fileName.matches(
-              '.*[\\x00-\\x1F\\x7F].*'
-            )
+      allow list: if false;
 
-            && data.contentType is string
-            && validResourceType(data)
+      allow create: if timerId == 'current'
+        && timerMember()
+        && validTimer(request.resource.data)
+        && request.resource.data.revision == 1
+        && validStart(request.resource.data);
 
-            // Files must not be empty or exceed 10 MB.
-            && data.sizeBytes is int
-            && data.sizeBytes > 0
-            && data.sizeBytes <= 10485760
+      allow update: if timerId == 'current'
+        && timerController()
+        && validTimer(request.resource.data)
+        && request.resource.data.revision
+          == resource.data.revision + 1
+        && (
+          (
+            resource.data.status == 'idle'
+            && validStart(request.resource.data)
+          )
+          ||
+          (
+            resource.data.status == 'running'
+            && validPause(request.resource.data)
+          )
+          || validResume(request.resource.data)
+          || validReset(request.resource.data)
+        );
 
-            // Members cannot upload under another user's identity.
-            && data.uploaderId == request.auth.uid
-            && data.uploaderName is string
-            && data.uploaderName
-              == resourceGroup().memberNames[request.auth.uid]
+      allow delete: if false;
+    }
 
-            // Every resource must use its assigned Storage path.
-            && data.storagePath
-              == 'study_groups/' + groupId
-                + '/resources/' + resourceId
+    // Group study resources.
+    match /study_groups/{groupId}/resources/{resourceId} {
 
-            && data.createdAt == request.time;
-        }
+      function resourceGroup() {
+        return get(
+          /databases/$(database)/documents/study_groups/$(groupId)
+        ).data;
+      }
 
-        // Only current group members can view shared resources.
-        allow read: if isResourceMember();
+      function isResourceMember() {
+        return isSignedIn()
+          && request.auth.uid in resourceGroup().memberIds;
+      }
 
-        // Members can create resources using their own identity.
-        allow create: if isResourceMember()
-          && validResource(request.resource.data);
-
-        // Resource metadata cannot be changed after creation.
-        allow update: if false;
-
-        // Only the uploader or group owner can delete resources.
-        allow delete: if isResourceMember()
+      // Make sure the file extension matches its content type.
+      function validResourceType(data) {
+        return (
+          data.contentType == 'application/pdf'
+          && data.fileName.matches('.+[.][pP][dD][fF]')
+        ) || (
+          data.contentType == 'image/png'
+          && data.fileName.matches('.+[.][pP][nN][gG]')
+        ) || (
+          data.contentType == 'image/jpeg'
           && (
-            request.auth.uid == resource.data.uploaderId
-            || request.auth.uid == resourceGroup().ownerId
-          );
+            data.fileName.matches('.+[.][jJ][pP][gG]')
+            || data.fileName.matches('.+[.][jJ][pP][eE][gG]')
+          )
+        ) || (
+          data.contentType == 'text/plain'
+          && data.fileName.matches('.+[.][tT][xX][tT]')
+        );
       }
+
+      // Validate resource metadata before allowing an upload.
+      function validResource(data) {
+        let fields = [
+          'fileName',
+          'storagePath',
+          'contentType',
+          'sizeBytes',
+          'uploaderId',
+          'uploaderName',
+          'createdAt'
+        ];
+
+        return data.keys().hasAll(fields)
+          && data.keys().hasOnly(fields)
+
+          && data.fileName is string
+          && data.fileName.size() > 0
+          && data.fileName.size() <= 150
+          && data.fileName.matches('^[^/\\\\]+$')
+          && !data.fileName.matches(
+            '.*[\\x00-\\x1F\\x7F].*'
+          )
+
+          && data.contentType is string
+          && validResourceType(data)
+
+          // Files must not be empty or exceed 10 MB.
+          && data.sizeBytes is int
+          && data.sizeBytes > 0
+          && data.sizeBytes <= 10485760
+
+          // Members cannot upload under another user's identity.
+          && data.uploaderId == request.auth.uid
+          && data.uploaderName is string
+          && data.uploaderName
+            == resourceGroup().memberNames[request.auth.uid]
+
+          // Every resource must use its assigned Storage path.
+          && data.storagePath
+            == 'study_groups/' + groupId
+              + '/resources/' + resourceId
+
+          && data.createdAt == request.time;
+      }
+
+      // Only current group members can view shared resources.
+      allow read: if isResourceMember();
+
+      // Members can create resources using their own identity.
+      allow create: if isResourceMember()
+        && validResource(request.resource.data);
+
+      // Resource metadata cannot be changed after creation.
+      allow update: if false;
+
+      // Only the uploader or group owner can delete resources.
+      allow delete: if isResourceMember()
+        && (
+          request.auth.uid == resource.data.uploaderId
+          || request.auth.uid == resourceGroup().ownerId
+        );
     }
 
     // Deny access to collections without explicit permissions.
