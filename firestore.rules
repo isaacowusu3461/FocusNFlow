@@ -872,7 +872,136 @@ service cloud.firestore {
         );
     }
 
+    // Commit 14: Private student assignments.
+    match /users/{userId}/assignments/{assignmentId} {
+      function validAssignment() {
+        let data = request.resource.data;
+
+        return data.keys().hasOnly([
+            'title',
+            'description',
+            'courseCode',
+            'deadline',
+            'estimatedMinutes',
+            'difficulty',
+            'status',
+            'prerequisiteIds',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.title is string
+          && data.title.size() >= 3
+          && data.title.size() <= 100
+          && data.description is string
+          && data.description.size() <= 1000
+          && data.courseCode is string
+          && data.courseCode.matches(
+            '^[A-Z]{2,8} [0-9]{3,5}[A-Z]?$'
+          )
+          && data.deadline is timestamp
+          && data.estimatedMinutes is int
+          && data.estimatedMinutes >= 15
+          && data.estimatedMinutes <= 2400
+          && data.difficulty in ['easy', 'medium', 'hard']
+          && data.status in ['pending', 'completed']
+          && data.prerequisiteIds is list
+          && data.prerequisiteIds.size() <= 10
+          && data.prerequisiteIds.toSet().size()
+              == data.prerequisiteIds.size()
+          && !(assignmentId in data.prerequisiteIds)
+          && data.createdAt is timestamp
+          && data.updatedAt == request.time;
+      }
+
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && validAssignment()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.deadline > request.time
+        && request.resource.data.status == 'pending';
+
+      allow update: if isOwner(userId)
+        && validAssignment()
+        && request.resource.data.createdAt
+            == resource.data.createdAt
+        && (
+          request.resource.data.deadline
+            == resource.data.deadline
+          || request.resource.data.deadline > request.time
+        );
+
+      allow delete: if isOwner(userId);
+    }
+
+
     // Deny access to collections without explicit permissions.
+
+    // Commit 14: Private, immutable study plan snapshots.
+    match /users/{userId}/study_plans/{planId} {
+      function validStudyPlan() {
+        let data = request.resource.data;
+
+        let fields = [
+          'schemaVersion',
+          'strategy',
+          'generatedAt',
+          'planningStart',
+          'planningEnd',
+          'blocks',
+          'unscheduledAssignments',
+          'totalRequiredMinutes',
+          'totalAssignments',
+          'fullyScheduledAssignments',
+          'createdAt'
+        ];
+
+        return data.keys().hasAll(fields)
+          && data.keys().hasOnly(fields)
+          && data.schemaVersion is int
+          && data.schemaVersion == 1
+          && data.strategy in [
+            'intelligent',
+            'deadlineFirst'
+          ]
+          && data.generatedAt is timestamp
+          && data.generatedAt <= request.time
+            + duration.value(5, 'm')
+          && data.planningStart is timestamp
+          && data.planningEnd is timestamp
+          && data.planningEnd > data.planningStart
+          && data.planningEnd <= data.planningStart
+            + duration.value(30, 'd')
+          && data.blocks is list
+          && data.blocks.size() <= 500
+          && data.unscheduledAssignments is list
+          && data.unscheduledAssignments.size() <= 200
+          && data.totalRequiredMinutes is int
+          && data.totalRequiredMinutes >= 15
+          && data.totalRequiredMinutes <= 480000
+          && data.totalAssignments is int
+          && data.totalAssignments >= 1
+          && data.totalAssignments <= 200
+          && data.fullyScheduledAssignments is int
+          && data.fullyScheduledAssignments >= 0
+          && data.fullyScheduledAssignments
+            <= data.totalAssignments
+          && data.fullyScheduledAssignments
+            + data.unscheduledAssignments.size()
+            == data.totalAssignments
+          && data.createdAt == request.time;
+      }
+
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && validStudyPlan();
+
+      allow update: if false;
+
+      allow delete: if isOwner(userId);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -5,11 +5,11 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../services/auth_service.dart';
-import '../../widgets/feature_placeholder.dart';
 import '../../widgets/notification_badge.dart';
 import '../calendar/calendar_screen.dart';
 import '../groups/groups_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../planner/ai_planner_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rooms/rooms_screen.dart';
 import '../timer/focus_timer_screen.dart';
@@ -200,13 +200,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       // Individual and shared focus sessions.
       const FocusTimerScreen(),
 
-      const FeaturePlaceholder(
-        title: 'AI Study Planner',
-        description:
-            'Generate personalized study schedules '
-            'based on deadlines and availability.',
-        icon: Icons.auto_awesome,
-      ),
+      // Personalized AI study planning and assignment management.
+      // The user-specific key resets the screen when accounts change.
+      AIPlannerScreen(key: ValueKey('planner_${user.uid}')),
 
       ProfileScreen(key: ValueKey(user.uid), user: user),
     ];
