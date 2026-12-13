@@ -1,3 +1,9 @@
+import '../../providers/analytics_provider.dart';
+
+import 'dart:async';
+
+import '../../widgets/remote_feature_gate.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,14 +24,28 @@ import '../../widgets/planner_schedule_card.dart';
 import 'assignments_screen.dart';
 import 'saved_plans_screen.dart';
 
-class AIPlannerScreen extends ConsumerStatefulWidget {
+class AIPlannerScreen extends StatelessWidget {
   const AIPlannerScreen({super.key});
 
   @override
-  ConsumerState<AIPlannerScreen> createState() => _AIPlannerScreenState();
+  Widget build(BuildContext context) {
+    return const RemoteFeatureGate(
+      feature: RemoteFeature.aiPlanner,
+      child: _AIPlannerScreenContent(),
+    );
+  }
 }
 
-class _AIPlannerScreenState extends ConsumerState<AIPlannerScreen> {
+class _AIPlannerScreenContent extends ConsumerStatefulWidget {
+  const _AIPlannerScreenContent();
+
+  @override
+  ConsumerState<_AIPlannerScreenContent> createState() =>
+      _AIPlannerScreenContentState();
+}
+
+class _AIPlannerScreenContentState
+    extends ConsumerState<_AIPlannerScreenContent> {
   bool _showAssignments = false;
   bool _isSavingPlan = false;
 
@@ -33,6 +53,8 @@ class _AIPlannerScreenState extends ConsumerState<AIPlannerScreen> {
 
   Future<void> _saveStudyPlan(PlannerState planner) async {
     if (_isSavingPlan) return;
+
+    final analytics = ref.read(analyticsServiceProvider);
 
     final result = planner.result;
     final plan = planner.selectedPlan;
@@ -67,6 +89,14 @@ class _AIPlannerScreenState extends ConsumerState<AIPlannerScreen> {
             result: result,
             strategy: planner.selectedStrategy,
           );
+
+      unawaited(
+        analytics.studyPlanSaved(
+          strategy: planner.selectedStrategy == SchedulingStrategy.deadlineFirst
+              ? 'deadline_first'
+              : 'intelligent',
+        ),
+      );
 
       if (!mounted) return;
 
@@ -589,6 +619,21 @@ class _AIPlannerScreenState extends ConsumerState<AIPlannerScreen> {
                     sessions: sessionData,
                     now: DateTime.now(),
                   );
+
+                  final generated = ref.read(plannerProvider(user.uid)).result;
+
+                  if (generated != null) {
+                    unawaited(
+                      ref
+                          .read(analyticsServiceProvider)
+                          .studyPlanGenerated(
+                            assignmentCount:
+                                generated.input.pendingAssignments.length,
+                            planningDays: planner.settings.planningDays,
+                            isFeasible: generated.intelligentMetrics.isFeasible,
+                          ),
+                    );
+                  }
                 }
               : null,
         ),

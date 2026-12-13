@@ -1,3 +1,5 @@
+import '../../widgets/remote_feature_gate.dart';
+
 import 'dart:io';
 
 import 'package:firebase_storage/firebase_storage.dart';
@@ -14,17 +16,36 @@ import '../../services/resource_service.dart';
 import '../../widgets/resource_transfer_progress.dart';
 import '../../widgets/study_resource_card.dart';
 
-class StudyResourcesScreen extends ConsumerStatefulWidget {
+class StudyResourcesScreen extends StatelessWidget {
   final String groupId;
 
   const StudyResourcesScreen({super.key, required this.groupId});
 
   @override
-  ConsumerState<StudyResourcesScreen> createState() =>
-      _StudyResourcesScreenState();
+  Widget build(BuildContext context) {
+    return RemoteFeatureGate(
+      feature: RemoteFeature.resourceSharing,
+      disabledBuilder: (context, child) => Scaffold(
+        appBar: AppBar(title: const Text('Study Resources')),
+        body: child,
+      ),
+      child: _StudyResourcesScreenContent(groupId: groupId),
+    );
+  }
 }
 
-class _StudyResourcesScreenState extends ConsumerState<StudyResourcesScreen> {
+class _StudyResourcesScreenContent extends ConsumerStatefulWidget {
+  final String groupId;
+
+  const _StudyResourcesScreenContent({required this.groupId});
+
+  @override
+  ConsumerState<_StudyResourcesScreenContent> createState() =>
+      _StudyResourcesScreenContentState();
+}
+
+class _StudyResourcesScreenContentState
+    extends ConsumerState<_StudyResourcesScreenContent> {
   final _searchController = TextEditingController();
 
   String _search = '';

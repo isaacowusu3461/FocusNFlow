@@ -1,3 +1,7 @@
+import 'analytics_provider.dart';
+
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/focus_timer.dart';
@@ -56,6 +60,15 @@ class IndividualFocusController extends Notifier<FocusTimer> {
       remainingSeconds: state.durationSeconds,
       status: 'running',
       startedAt: DateTime.now(),
+    );
+
+    unawaited(
+      ref
+          .read(analyticsServiceProvider)
+          .focusTimerStarted(
+            durationMinutes: state.durationSeconds ~/ 60,
+            timerMode: 'individual',
+          ),
     );
   }
 

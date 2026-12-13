@@ -1,3 +1,4 @@
+import '../../widgets/campus_announcement_banner.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/app_user.dart';
@@ -51,6 +52,9 @@ class HomeScreen extends StatelessWidget {
             style: TextStyle(color: Color(0xFF64748B), fontSize: 15),
           ),
           const SizedBox(height: 24),
+
+          // Live announcement from Firebase Remote Config.
+          const CampusAnnouncementBanner(),
 
           // Main dashboard banner.
           Container(

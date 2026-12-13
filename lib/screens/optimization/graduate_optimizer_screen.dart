@@ -1,3 +1,10 @@
+import '../../providers/analytics_provider.dart';
+
+import 'dart:async';
+
+import '../../providers/remote_config_provider.dart';
+import '../../widgets/remote_feature_gate.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,16 +17,32 @@ import '../../widgets/optimization_results_card.dart';
 
 import 'research_results_screen.dart';
 
-class GraduateOptimizerScreen extends ConsumerStatefulWidget {
+class GraduateOptimizerScreen extends StatelessWidget {
   const GraduateOptimizerScreen({super.key});
 
   @override
-  ConsumerState<GraduateOptimizerScreen> createState() =>
-      _GraduateOptimizerScreenState();
+  Widget build(BuildContext context) {
+    return RemoteFeatureGate(
+      feature: RemoteFeature.graduateOptimizer,
+      disabledBuilder: (context, child) => Scaffold(
+        appBar: AppBar(title: const Text('Graduate Study Optimizer')),
+        body: child,
+      ),
+      child: const _GraduateOptimizerScreenContent(),
+    );
+  }
 }
 
-class _GraduateOptimizerScreenState
-    extends ConsumerState<GraduateOptimizerScreen> {
+class _GraduateOptimizerScreenContent extends ConsumerStatefulWidget {
+  const _GraduateOptimizerScreenContent();
+
+  @override
+  ConsumerState<_GraduateOptimizerScreenContent> createState() =>
+      _GraduateOptimizerScreenContentState();
+}
+
+class _GraduateOptimizerScreenContentState
+    extends ConsumerState<_GraduateOptimizerScreenContent> {
   Widget _dropdown({
     required String label,
     required int value,
@@ -153,6 +176,8 @@ class _GraduateOptimizerScreenState
   }
 
   Widget _buildPersonalPlan(AppUser user) {
+    final candidateLimit = ref.watch(optimizationCandidateLimitProvider);
+
     final assignmentsAsync = ref.watch(assignmentsProvider);
     final sessionsAsync = ref.watch(calendarSessionsProvider);
 
@@ -236,6 +261,10 @@ class _GraduateOptimizerScreenState
         ),
         const SizedBox(height: 8),
         _buildSettings(state, controller),
+        Text(
+          'Current optimization search limit: '
+          '$candidateLimit candidates',
+        ),
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const Key('generate_graduate_plan_button'),
@@ -258,7 +287,26 @@ class _GraduateOptimizerScreenState
                     assignments: assignments,
                     sessions: sessions,
                     now: DateTime.now(),
+                    candidateLimit: candidateLimit,
                   );
+
+                  final generated = ref
+                      .read(graduateOptimizationProvider(user.uid))
+                      .result;
+
+                  if (generated != null) {
+                    unawaited(
+                      ref
+                          .read(analyticsServiceProvider)
+                          .optimizedPlanGenerated(
+                            candidateCount: generated.evaluatedCandidates,
+                            assignmentCount:
+                                generated.optimizedMetrics.totalAssignments,
+                            planningDays: state.settings.planningDays,
+                            isFeasible: generated.isFeasible,
+                          ),
+                    );
+                  }
                 },
           icon: const Icon(Icons.auto_awesome),
           label: Text(
@@ -318,8 +366,15 @@ class _GraduateOptimizerScreenState
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Graduate Study Optimizer'),
-          bottom: const TabBar(
-            tabs: [
+          bottom: TabBar(
+            onTap: (index) {
+              if (index == 1) {
+                unawaited(
+                  ref.read(analyticsServiceProvider).researchResultsViewed(),
+                );
+              }
+            },
+            tabs: const [
               Tab(icon: Icon(Icons.calendar_month), text: 'Personal Plan'),
               Tab(
                 icon: Icon(Icons.analytics_outlined),

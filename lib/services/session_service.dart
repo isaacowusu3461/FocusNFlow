@@ -1,3 +1,7 @@
+import 'analytics_service.dart';
+
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -327,6 +331,8 @@ class SessionService {
         'updatedAt': FieldValue.serverTimestamp(),
       });
     });
+
+    unawaited(AnalyticsService.firebase().studySessionCreated());
   }
 
   Future<void> respond({

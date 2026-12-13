@@ -1,3 +1,12 @@
+import '../../services/crashlytics_service.dart';
+import '../diagnostics/crashlytics_test_screen.dart';
+import '../../providers/remote_config_provider.dart';
+import '../../providers/analytics_provider.dart';
+
+import 'dart:async';
+
+import '../optimization/graduate_optimizer_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,10 +47,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     'My Profile',
   ];
 
+  bool _dashboardAnalyticsRecorded = false;
+
   void _navigate(int index) {
+    if (_selectedIndex == index) return;
+
     setState(() {
       _selectedIndex = index;
     });
+
+    final analytics = ref.read(analyticsServiceProvider);
+
+    switch (index) {
+      case 0:
+        unawaited(analytics.dashboardViewed());
+        break;
+      case 1:
+        unawaited(analytics.studyRoomsViewed());
+        break;
+      case 2:
+        unawaited(analytics.studyGroupsViewed());
+        break;
+      case 5:
+        if (ref.read(appConfigProvider).aiPlannerEnabled) {
+          unawaited(analytics.aiPlannerViewed());
+        }
+        break;
+    }
   }
 
   Future<void> _recoverProfile() async {
@@ -154,6 +186,46 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   _navigate(5);
                 },
               ),
+
+              if (CrashlyticsService.testCrashEnabled)
+                ListTile(
+                  leading: const Icon(Icons.monitor_heart_outlined),
+                  title: const Text('Crashlytics Diagnostics'),
+                  subtitle: const Text('Controlled error reporting tests'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const CrashlyticsTestScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ListTile(
+                leading: const Icon(Icons.analytics_outlined),
+                title: const Text('Graduate Study Optimizer'),
+                subtitle: const Text(
+                  'Optimize schedules and compare research results',
+                ),
+                onTap: () {
+                  if (ref.read(appConfigProvider).graduateOptimizerEnabled) {
+                    unawaited(
+                      ref
+                          .read(analyticsServiceProvider)
+                          .graduateOptimizerViewed(),
+                    );
+                  }
+
+                  Navigator.of(sheetContext).pop();
+
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const GraduateOptimizerScreen(),
+                    ),
+                  );
+                },
+              ),
               ListTile(
                 leading: const Icon(Icons.person_outline),
                 title: const Text('My Profile'),
@@ -175,12 +247,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   void _showNotifications() {
     if (_isLoggingOut) return;
 
+    unawaited(ref.read(analyticsServiceProvider).notificationCenterViewed());
+
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
     );
   }
 
   Widget _buildApplication(AppUser user) {
+    // Record the initial authenticated dashboard only once.
+    if (!_dashboardAnalyticsRecorded) {
+      _dashboardAnalyticsRecorded = true;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+
+        unawaited(ref.read(analyticsServiceProvider).dashboardViewed());
+      });
+    }
+
     // Listen for unread notifications so the badge updates
     // automatically whenever a notification is received or read.
     final unreadCount =

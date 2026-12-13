@@ -1,3 +1,7 @@
+import 'analytics_service.dart';
+
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -251,6 +255,8 @@ class GroupService {
         'updatedAt': FieldValue.serverTimestamp(),
       });
     });
+
+    unawaited(AnalyticsService.firebase().studyGroupJoined());
   }
 
   Future<void> leaveGroup(String groupId) async {

@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,6 +25,20 @@ Future<void> main() async {
 
   // Initialize Firebase before starting the app.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Report uncaught Flutter framework errors to Crashlytics.
+  FlutterError.onError = (FlutterErrorDetails errorDetails) {
+    FlutterError.presentError(errorDetails);
+
+    FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+  };
+
+  // Report uncaught asynchronous errors outside the Flutter framework.
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+
+    return true;
+  };
 
   // Register the background notification handler.
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);

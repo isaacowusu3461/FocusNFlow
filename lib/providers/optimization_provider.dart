@@ -141,6 +141,8 @@ class GraduateOptimizationController
     required List<StudyAssignment> assignments,
     required List<StudySession> sessions,
     required DateTime now,
+    int candidateLimit =
+        GraduateOptimizationEngine.maximumCandidates,
   }) {
     if (state.isGenerating) return;
 
@@ -183,7 +185,10 @@ class GraduateOptimizationController
 
       final engine = ref.read(graduateOptimizationEngineProvider);
 
-      final result = engine.optimize(input);
+      final result = engine.optimize(
+        input,
+        candidateLimit: candidateLimit,
+      );
 
       state = GraduateOptimizationState(
         settings: settings,

@@ -1,3 +1,7 @@
+import 'analytics_service.dart';
+
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -151,6 +155,13 @@ class FocusTimerService {
         'revision': (current?.revision ?? 0) + 1,
       });
     });
+
+    unawaited(
+      AnalyticsService.firebase().focusTimerStarted(
+        durationMinutes: durationMinutes,
+        timerMode: 'shared',
+      ),
+    );
   }
 
   Future<void> pauseTimer({

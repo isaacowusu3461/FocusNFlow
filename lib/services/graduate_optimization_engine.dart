@@ -314,7 +314,15 @@ class GraduateOptimizationEngine {
     return explanations;
   }
 
-  OptimizationResult optimize(SchedulingInput input) {
+  OptimizationResult optimize(
+    SchedulingInput input, {
+    int candidateLimit = maximumCandidates,
+  }) {
+    // Always preserve the two original scheduling strategies.
+    final effectiveLimit = candidateLimit
+        .clamp(2, maximumCandidates)
+        .toInt();
+
     final stopwatch = Stopwatch()..start();
 
     final candidates = <OptimizationCandidate>[];
@@ -385,7 +393,7 @@ class GraduateOptimizationEngine {
           final blockMinutes = durations[index];
 
           for (final strategy in SchedulingStrategy.values) {
-            if (candidates.length >= maximumCandidates) {
+            if (candidates.length >= effectiveLimit) {
               break search;
             }
 

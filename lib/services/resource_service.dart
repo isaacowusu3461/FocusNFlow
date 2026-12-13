@@ -1,3 +1,6 @@
+import 'analytics_service.dart';
+
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -224,6 +227,12 @@ class ResourceService {
 
       rethrow;
     }
+
+    unawaited(
+      AnalyticsService.firebase().resourceUploaded(
+        fileType: fileName.split('.').last.toLowerCase(),
+      ),
+    );
   }
 
   Future<File> downloadResource({
