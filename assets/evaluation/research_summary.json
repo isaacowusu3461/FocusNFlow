@@ -1,0 +1,60 @@
+{
+  "datasetVersion": "1.0.0",
+  "generatedAt": "2026-12-13T16:20:21.720654Z",
+  "dataSource": "Fixed synthetic academic scheduling scenarios",
+  "summary": {
+    "scenarioCount": 20,
+    "improvedOverBaseline": 13,
+    "matchedBaseline": 7,
+    "worseThanBaseline": 0,
+    "feasibleOptimizedScenarios": 20,
+    "totalCandidates": 428,
+    "rejectedCandidates": 78,
+    "averageOptimizationMilliseconds": 4.10745,
+    "baseline": {
+      "requiredMinutes": 7710,
+      "scheduledMinutes": 5925,
+      "unscheduledMinutes": 1785,
+      "totalAssignments": 49,
+      "fullyScheduledAssignments": 38,
+      "workloadCompletionPercentage": 76.84824902723736,
+      "assignmentCompletionPercentage": 77.55102040816327,
+      "averageDeadlineRisk": 0.2754873294346978,
+      "averageWorkloadImbalance": 45.79643020326339,
+      "averageDifficultyWeightedImbalance": 101.28115787036744,
+      "averagePeakDailyMinutes": 130.52631578947367,
+      "constraintViolations": 0,
+      "feasibleScenarios": 20
+    },
+    "intelligent": {
+      "requiredMinutes": 7710,
+      "scheduledMinutes": 5925,
+      "unscheduledMinutes": 1785,
+      "totalAssignments": 49,
+      "fullyScheduledAssignments": 33,
+      "workloadCompletionPercentage": 76.84824902723736,
+      "assignmentCompletionPercentage": 67.3469387755102,
+      "averageDeadlineRisk": 0.3451510721247563,
+      "averageWorkloadImbalance": 46.09537329735179,
+      "averageDifficultyWeightedImbalance": 101.3850414624638,
+      "averagePeakDailyMinutes": 130.78947368421052,
+      "constraintViolations": 0,
+      "feasibleScenarios": 20
+    },
+    "optimized": {
+      "requiredMinutes": 7710,
+      "scheduledMinutes": 5925,
+      "unscheduledMinutes": 1785,
+      "totalAssignments": 49,
+      "fullyScheduledAssignments": 38,
+      "workloadCompletionPercentage": 76.84824902723736,
+      "assignmentCompletionPercentage": 77.55102040816327,
+      "averageDeadlineRisk": 0.2754873294346978,
+      "averageWorkloadImbalance": 16.901714777906008,
+      "averageDifficultyWeightedImbalance": 38.61757677249638,
+      "averagePeakDailyMinutes": 80.52631578947368,
+      "constraintViolations": 0,
+      "feasibleScenarios": 20
+    }
+  }
+}

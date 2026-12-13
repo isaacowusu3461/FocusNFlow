@@ -1,0 +1,61 @@
+scenario_id,scenario_name,strategy,required_minutes,scheduled_minutes,unscheduled_minutes,fully_scheduled_assignments,total_assignments,workload_percentage,assignment_percentage,deadline_risk,workload_imbalance,difficulty_weighted_imbalance,peak_daily_minutes,constraint_violations,feasible
+E01,"Single assignment",deadline_first,120,120,0,1,1,100.0000,100.0000,0.000000,48.0000,96.0000,120,0,true
+E01,"Single assignment",intelligent,120,120,0,1,1,100.0000,100.0000,0.000000,48.0000,96.0000,120,0,true
+E01,"Single assignment",optimized,120,120,0,1,1,100.0000,100.0000,0.000000,12.0000,24.0000,30,0,true
+E02,"Multiple deadlines",deadline_first,390,390,0,3,3,100.0000,100.0000,0.273148,96.0000,192.0000,210,0,true
+E02,"Multiple deadlines",intelligent,390,390,0,3,3,100.0000,100.0000,0.273148,96.0000,192.0000,210,0,true
+E02,"Multiple deadlines",optimized,390,390,0,3,3,100.0000,100.0000,0.273148,84.0000,168.0000,180,0,true
+E03,"Mixed difficulty",deadline_first,480,480,0,3,3,100.0000,100.0000,0.000000,95.6243,228.9454,210,0,true
+E03,"Mixed difficulty",intelligent,480,480,0,3,3,100.0000,100.0000,0.000000,95.6243,258.4879,210,0,true
+E03,"Mixed difficulty",optimized,480,480,0,3,3,100.0000,100.0000,0.000000,18.0000,62.4980,105,0,true
+E04,"Heavy workload",deadline_first,1800,1050,750,2,5,58.3333,40.0000,0.600000,0.0000,0.0000,210,0,true
+E04,"Heavy workload",intelligent,1800,1050,750,0,5,58.3333,0.0000,1.000000,0.0000,0.0000,210,0,true
+E04,"Heavy workload",optimized,1800,1050,750,2,5,58.3333,40.0000,0.600000,0.0000,0.0000,210,0,true
+E05,"Light workload",deadline_first,180,180,0,3,3,100.0000,100.0000,0.000000,72.0000,144.0000,180,0,true
+E05,"Light workload",intelligent,180,180,0,3,3,100.0000,100.0000,0.000000,72.0000,144.0000,180,0,true
+E05,"Light workload",optimized,180,180,0,3,3,100.0000,100.0000,0.000000,18.0000,36.0000,45,0,true
+E06,"Insufficient availability",deadline_first,240,60,180,0,1,25.0000,0.0000,1.000000,0.0000,0.0000,60,0,true
+E06,"Insufficient availability",intelligent,240,60,180,0,1,25.0000,0.0000,1.000000,0.0000,0.0000,60,0,true
+E06,"Insufficient availability",optimized,240,60,180,0,1,25.0000,0.0000,1.000000,0.0000,0.0000,60,0,true
+E07,"Occupied study time",deadline_first,360,360,0,2,2,100.0000,100.0000,0.000000,60.1332,120.2664,140,0,true
+E07,"Occupied study time",intelligent,360,360,0,2,2,100.0000,100.0000,0.000000,59.7997,119.5993,140,0,true
+E07,"Occupied study time",optimized,360,360,0,2,2,100.0000,100.0000,0.000000,6.0000,12.0000,75,0,true
+E08,"Prerequisite chain",deadline_first,390,390,0,3,3,100.0000,100.0000,0.000000,96.0000,192.0000,210,0,true
+E08,"Prerequisite chain",intelligent,390,390,0,3,3,100.0000,100.0000,0.000000,96.0000,192.0000,210,0,true
+E08,"Prerequisite chain",optimized,390,390,0,3,3,100.0000,100.0000,0.000000,24.0000,48.0000,90,0,true
+E09,"Multiple prerequisites",deadline_first,390,390,0,3,3,100.0000,100.0000,0.000000,96.0000,192.0000,210,0,true
+E09,"Multiple prerequisites",intelligent,390,390,0,3,3,100.0000,100.0000,0.000000,96.0000,192.0000,210,0,true
+E09,"Multiple prerequisites",optimized,390,390,0,3,3,100.0000,100.0000,0.000000,24.0000,48.0000,90,0,true
+E10,"Missing prerequisite",deadline_first,180,60,120,1,2,33.3333,50.0000,0.500000,24.0000,48.0000,60,0,true
+E10,"Missing prerequisite",intelligent,180,60,120,1,2,33.3333,50.0000,0.500000,24.0000,48.0000,60,0,true
+E10,"Missing prerequisite",optimized,180,60,120,1,2,33.3333,50.0000,0.500000,17.4929,34.9857,45,0,true
+E11,"Circular dependency",deadline_first,300,60,240,1,3,20.0000,33.3333,0.666667,24.0000,48.0000,60,0,true
+E11,"Circular dependency",intelligent,300,60,240,1,3,20.0000,33.3333,0.666667,24.0000,48.0000,60,0,true
+E11,"Circular dependency",optimized,300,60,240,1,3,20.0000,33.3333,0.666667,24.0000,48.0000,60,0,true
+E12,"Overdue assignment",deadline_first,210,90,120,1,2,42.8571,50.0000,0.500000,36.0000,72.0000,90,0,true
+E12,"Overdue assignment",intelligent,210,90,120,1,2,42.8571,50.0000,0.500000,36.0000,72.0000,90,0,true
+E12,"Overdue assignment",optimized,210,90,120,1,2,42.8571,50.0000,0.500000,22.0454,44.0908,45,0,true
+E13,"Completed assignments",deadline_first,120,120,0,1,1,100.0000,100.0000,0.000000,48.0000,96.0000,120,0,true
+E13,"Completed assignments",intelligent,120,120,0,1,1,100.0000,100.0000,0.000000,48.0000,96.0000,120,0,true
+E13,"Completed assignments",optimized,120,120,0,1,1,100.0000,100.0000,0.000000,12.0000,24.0000,30,0,true
+E14,"Empty workload",deadline_first,0,0,0,0,0,100.0000,100.0000,0.000000,0.0000,0.0000,0,0,true
+E14,"Empty workload",intelligent,0,0,0,0,0,100.0000,100.0000,0.000000,0.0000,0.0000,0,0,true
+E14,"Empty workload",optimized,0,0,0,0,0,100.0000,100.0000,0.000000,0.0000,0.0000,0,0,true
+E15,"Empty availability",deadline_first,180,0,180,0,1,0.0000,0.0000,1.000000,0.0000,0.0000,0,0,true
+E15,"Empty availability",intelligent,180,0,180,0,1,0.0000,0.0000,1.000000,0.0000,0.0000,0,0,true
+E15,"Empty availability",optimized,180,0,180,0,1,0.0000,0.0000,1.000000,0.0000,0.0000,0,0,true
+E16,"Strict daily limit",deadline_first,390,300,90,2,3,76.9231,66.6667,0.333333,0.0000,0.0000,60,0,true
+E16,"Strict daily limit",intelligent,390,300,90,0,3,76.9231,0.0000,1.000000,0.0000,0.0000,60,0,true
+E16,"Strict daily limit",optimized,390,300,90,2,3,76.9231,66.6667,0.333333,0.0000,0.0000,60,0,true
+E17,"Fragmented availability",deadline_first,210,210,0,2,2,100.0000,100.0000,0.000000,21.9374,43.8748,75,0,true
+E17,"Fragmented availability",intelligent,210,210,0,2,2,100.0000,100.0000,0.000000,27.9508,55.9017,80,0,true
+E17,"Fragmented availability",optimized,210,210,0,2,2,100.0000,100.0000,0.000000,7.5000,15.0000,60,0,true
+E18,"Extended recovery breaks",deadline_first,420,420,0,2,2,100.0000,100.0000,0.000000,69.4550,189.1666,150,0,true
+E18,"Extended recovery breaks",intelligent,420,420,0,2,2,100.0000,100.0000,0.000000,69.4550,189.1666,150,0,true
+E18,"Extended recovery breaks",optimized,420,420,0,2,2,100.0000,100.0000,0.000000,12.0000,52.4786,90,0,true
+E19,"Unequal daily availability",deadline_first,480,480,0,3,3,100.0000,100.0000,0.000000,66.2118,186.5905,180,0,true
+E19,"Unequal daily availability",intelligent,480,480,0,3,3,100.0000,100.0000,0.000000,66.2118,154.1947,180,0,true
+E19,"Unequal daily availability",optimized,480,480,0,3,3,100.0000,100.0000,0.000000,23.3238,41.1825,120,0,true
+E20,"Complex academic week",deadline_first,870,765,105,5,6,87.9310,83.3333,0.361111,16.7705,75.4983,135,0,true
+E20,"Complex academic week",intelligent,870,765,105,4,6,87.9310,66.6667,0.618056,16.7705,68.9656,135,0,true
+E20,"Complex academic week",optimized,870,765,105,5,6,87.9310,83.3333,0.361111,16.7705,75.4983,135,0,true

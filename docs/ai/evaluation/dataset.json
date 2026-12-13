@@ -1,0 +1,1319 @@
+{
+  "datasetVersion": "1.0.0",
+  "dataSource": "Synthetic academic scheduling scenarios",
+  "planningStart": "2027-01-11T08:00:00.000",
+  "planningEnd": "2027-01-18T00:00:00.000",
+  "scenarios": [
+    {
+      "id": "E01",
+      "name": "Single assignment",
+      "description": "One assignment with sufficient availability.",
+      "category": "Basic",
+      "assignmentCount": 1,
+      "pendingAssignmentCount": 1,
+      "requiredMinutes": 120,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E02",
+      "name": "Multiple deadlines",
+      "description": "Assignments with competing submission dates.",
+      "category": "Deadline",
+      "assignmentCount": 3,
+      "pendingAssignmentCount": 3,
+      "requiredMinutes": 390,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-11T14:00:00.000",
+          "estimatedMinutes": 90,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-13T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-15T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E03",
+      "name": "Mixed difficulty",
+      "description": "Easy, medium and hard assignments.",
+      "category": "Difficulty",
+      "assignmentCount": 3,
+      "pendingAssignmentCount": 3,
+      "requiredMinutes": 480,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 60,
+          "difficulty": "easy",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 240,
+          "difficulty": "hard",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E04",
+      "name": "Heavy workload",
+      "description": "Required workload exceeds available capacity.",
+      "category": "Capacity",
+      "assignmentCount": 5,
+      "pendingAssignmentCount": 5,
+      "requiredMinutes": 1800,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 480,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 420,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 360,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A4",
+          "title": "Assignment A4",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 300,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A5",
+          "title": "Assignment A5",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 240,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E05",
+      "name": "Light workload",
+      "description": "Small workload distributed across five days.",
+      "category": "Balance",
+      "assignmentCount": 3,
+      "pendingAssignmentCount": 3,
+      "requiredMinutes": 180,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 60,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 60,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 60,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E06",
+      "name": "Insufficient availability",
+      "description": "Only one short study window is available.",
+      "category": "Capacity",
+      "assignmentCount": 1,
+      "pendingAssignmentCount": 1,
+      "requiredMinutes": 240,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 240,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T09:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E07",
+      "name": "Occupied study time",
+      "description": "Existing commitments occupy study windows.",
+      "category": "Conflict",
+      "assignmentCount": 2,
+      "pendingAssignmentCount": 2,
+      "requiredMinutes": 360,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": [
+        {
+          "start": "2027-01-11T09:00:00.000",
+          "end": "2027-01-11T10:30:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T10:00:00.000"
+        },
+        {
+          "start": "2027-01-13T10:00:00.000",
+          "end": "2027-01-13T11:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "name": "Prerequisite chain",
+      "description": "Three assignments must follow dependency order.",
+      "category": "Dependency",
+      "assignmentCount": 3,
+      "pendingAssignmentCount": 3,
+      "requiredMinutes": 390,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 90,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": [
+            "A1"
+          ]
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": [
+            "A2"
+          ]
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E09",
+      "name": "Multiple prerequisites",
+      "description": "One assignment depends on two other assignments.",
+      "category": "Dependency",
+      "assignmentCount": 3,
+      "pendingAssignmentCount": 3,
+      "requiredMinutes": 390,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 90,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": [
+            "A1",
+            "A2"
+          ]
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E10",
+      "name": "Missing prerequisite",
+      "description": "An assignment references an unavailable dependency.",
+      "category": "Invalid input",
+      "assignmentCount": 2,
+      "pendingAssignmentCount": 2,
+      "requiredMinutes": 180,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": [
+            "MISSING"
+          ]
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 60,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E11",
+      "name": "Circular dependency",
+      "description": "Two assignments contain a dependency cycle.",
+      "category": "Invalid input",
+      "assignmentCount": 3,
+      "pendingAssignmentCount": 3,
+      "requiredMinutes": 300,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": [
+            "A2"
+          ]
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": [
+            "A1"
+          ]
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 60,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E12",
+      "name": "Overdue assignment",
+      "description": "One assignment has already passed its deadline.",
+      "category": "Deadline",
+      "assignmentCount": 2,
+      "pendingAssignmentCount": 2,
+      "requiredMinutes": 210,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-10T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 90,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E13",
+      "name": "Completed assignments",
+      "description": "Completed workload is excluded from scheduling.",
+      "category": "Basic",
+      "assignmentCount": 2,
+      "pendingAssignmentCount": 1,
+      "requiredMinutes": 120,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 240,
+          "difficulty": "medium",
+          "status": "completed",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": [
+            "A1"
+          ]
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E14",
+      "name": "Empty workload",
+      "description": "No pending academic assignments.",
+      "category": "Edge case",
+      "assignmentCount": 0,
+      "pendingAssignmentCount": 0,
+      "requiredMinutes": 0,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E15",
+      "name": "Empty availability",
+      "description": "Assignments exist but no study time is available.",
+      "category": "Edge case",
+      "assignmentCount": 1,
+      "pendingAssignmentCount": 1,
+      "requiredMinutes": 180,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E16",
+      "name": "Strict daily limit",
+      "description": "Study time is limited to one hour per day.",
+      "category": "Capacity",
+      "assignmentCount": 3,
+      "pendingAssignmentCount": 3,
+      "requiredMinutes": 390,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 60,
+      "preferredBlockMinutes": 30,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 90,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E17",
+      "name": "Fragmented availability",
+      "description": "Study availability consists of short separate windows.",
+      "category": "Availability",
+      "assignmentCount": 2,
+      "pendingAssignmentCount": 2,
+      "requiredMinutes": 210,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 90,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T08:30:00.000"
+        },
+        {
+          "start": "2027-01-11T10:00:00.000",
+          "end": "2027-01-11T10:45:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T08:20:00.000"
+        },
+        {
+          "start": "2027-01-12T14:00:00.000",
+          "end": "2027-01-12T15:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T08:45:00.000"
+        },
+        {
+          "start": "2027-01-14T11:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E18",
+      "name": "Extended recovery breaks",
+      "description": "Study blocks require longer recovery periods.",
+      "category": "Recovery",
+      "assignmentCount": 2,
+      "pendingAssignmentCount": 2,
+      "requiredMinutes": 420,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 45,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 30,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 240,
+          "difficulty": "hard",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T12:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T12:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T12:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E19",
+      "name": "Unequal daily availability",
+      "description": "Available study duration varies across days.",
+      "category": "Balance",
+      "assignmentCount": 3,
+      "pendingAssignmentCount": 3,
+      "requiredMinutes": 480,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 240,
+      "preferredBlockMinutes": 60,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 10,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "hard",
+          "status": "pending",
+          "prerequisiteIds": []
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T09:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T11:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T09:30:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T10:00:00.000"
+        }
+      ],
+      "occupiedWindows": []
+    },
+    {
+      "id": "E20",
+      "name": "Complex academic week",
+      "description": "Multiple courses, deadlines, dependencies and conflicts.",
+      "category": "Combined",
+      "assignmentCount": 6,
+      "pendingAssignmentCount": 6,
+      "requiredMinutes": 870,
+      "planningStart": "2027-01-11T08:00:00.000",
+      "planningEnd": "2027-01-18T00:00:00.000",
+      "maxStudyMinutesPerDay": 180,
+      "preferredBlockMinutes": 45,
+      "minimumBlockMinutes": 15,
+      "breakMinutes": 15,
+      "assignments": [
+        {
+          "id": "A1",
+          "title": "Assignment A1",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-11T15:00:00.000",
+          "estimatedMinutes": 90,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A2",
+          "title": "Assignment A2",
+          "courseCode": "CSC 6360",
+          "deadline": "2027-01-13T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "hard",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A3",
+          "title": "Assignment A3",
+          "courseCode": "CSC 6360",
+          "deadline": "2027-01-14T23:00:00.000",
+          "estimatedMinutes": 120,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": [
+            "A2"
+          ]
+        },
+        {
+          "id": "A4",
+          "title": "Assignment A4",
+          "courseCode": "CSC 8210",
+          "deadline": "2027-01-16T23:00:00.000",
+          "estimatedMinutes": 240,
+          "difficulty": "hard",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A5",
+          "title": "Assignment A5",
+          "courseCode": "CSC 6370",
+          "deadline": "2027-01-15T23:00:00.000",
+          "estimatedMinutes": 60,
+          "difficulty": "easy",
+          "status": "pending",
+          "prerequisiteIds": []
+        },
+        {
+          "id": "A6",
+          "title": "Assignment A6",
+          "courseCode": "CSC 8210",
+          "deadline": "2027-01-17T23:00:00.000",
+          "estimatedMinutes": 180,
+          "difficulty": "medium",
+          "status": "pending",
+          "prerequisiteIds": [
+            "A4"
+          ]
+        }
+      ],
+      "availableWindows": [
+        {
+          "start": "2027-01-11T08:00:00.000",
+          "end": "2027-01-11T11:00:00.000"
+        },
+        {
+          "start": "2027-01-12T08:00:00.000",
+          "end": "2027-01-12T12:00:00.000"
+        },
+        {
+          "start": "2027-01-13T08:00:00.000",
+          "end": "2027-01-13T11:00:00.000"
+        },
+        {
+          "start": "2027-01-14T08:00:00.000",
+          "end": "2027-01-14T12:00:00.000"
+        },
+        {
+          "start": "2027-01-15T08:00:00.000",
+          "end": "2027-01-15T11:00:00.000"
+        },
+        {
+          "start": "2027-01-16T08:00:00.000",
+          "end": "2027-01-16T10:00:00.000"
+        }
+      ],
+      "occupiedWindows": [
+        {
+          "start": "2027-01-12T09:00:00.000",
+          "end": "2027-01-12T10:00:00.000"
+        },
+        {
+          "start": "2027-01-14T10:00:00.000",
+          "end": "2027-01-14T11:00:00.000"
+        }
+      ]
+    }
+  ]
+}
