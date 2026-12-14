@@ -198,7 +198,18 @@ class AuthService {
       if (user != null) {
         try {
           await beforeLogout?.call();
-        } catch (_) {
+        } catch (error) {
+          if (kDebugMode) {
+            if (error is FirebaseException) {
+              debugPrint(
+                '[LOGOUT] Firebase error: '
+                '${error.plugin}/${error.code}',
+              );
+            } else {
+              debugPrint('[LOGOUT] Error type: ${error.runtimeType}');
+            }
+          }
+
           throw FirebaseAuthException(code: 'notification-cleanup-failed');
         }
       }

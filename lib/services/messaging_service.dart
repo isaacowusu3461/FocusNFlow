@@ -651,6 +651,7 @@ class MessagingService {
       return;
     }
 
+    debugPrint('[LOGOUT] Step 1: Initializing messaging');
     await initialize();
 
     final completer = _registrationCompleter;
@@ -664,6 +665,7 @@ class MessagingService {
     final registrationOwner = _registeredUserId;
 
     // Clear notifications already displayed on this device.
+    debugPrint('[LOGOUT] Step 2: Cancelling local notifications');
     await _localNotifications.cancelAll().timeout(operationTimeout);
 
     // Do not attempt to modify another account's documents.
@@ -671,21 +673,38 @@ class MessagingService {
         registrationOwner == user.uid &&
         installationId != null &&
         isValidToken(installationId)) {
+      debugPrint('[LOGOUT] Step 3: Deleting Firestore registration');
       await _deleteTokenDocument(user.uid, installationId);
     }
 
+    debugPrint('[LOGOUT] Step 4: Unsubscribing from campus topic');
     await _messaging
         .unsubscribeFromTopic(campusTopic)
         .timeout(operationTimeout);
 
     // Invalidate the messaging installation registration.
-    await _messaging.unregister().timeout(operationTimeout);
+    debugPrint('[LOGOUT] Step 5: Unregistering FCM installation');
 
+    try {
+  await _messaging.unregister().timeout(operationTimeout);
+
+  debugPrint('[LOGOUT] FCM unregistration successful');
+} catch (error, stackTrace) {
+  if (kDebugMode) {
+    debugPrint('[LOGOUT] FCM unregistration failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
+
+  rethrow;
+}
+
+    debugPrint('[LOGOUT] Step 6: Clearing saved registration');
     await _clearPersistedRegistration();
 
     _registeredToken = null;
     _registeredUserId = null;
     _initialNotificationPayload = null;
+    debugPrint('[LOGOUT] Device cleanup completed');
   }
 
   Future<void> setCampusAnnouncementsEnabled(bool enabled) async {

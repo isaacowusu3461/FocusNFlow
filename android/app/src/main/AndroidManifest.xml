@@ -13,6 +13,11 @@
         android:label="FocusNFlow"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Enable the Firebase Messaging Installation ID API. -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
+
 
         <!-- Default icon for Firebase push notifications. -->
         <meta-data
